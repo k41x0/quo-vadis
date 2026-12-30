@@ -11,11 +11,11 @@ from serve import ASSETS, MODULE_ASSETS, LocalUI, PUBLIC
 class Request(LocalUI):
     """Pass a single HTTP request through the handler without opening a socket."""
     def __init__(self, method, path, host, body=b"", origin="http://127.0.0.1:4141",
-                 mime="application/json"):
+                 mime="application/json", extra_headers=""):
         self.server = SimpleNamespace(server_port=4141)
         self.client_address = ("127.0.0.1", 0)
         self.rfile = BytesIO((f"{method} {path} HTTP/1.0\r\nHost: {host}\r\nOrigin: {origin}\r\n"
-                              f"Content-Type: {mime}\r\nContent-Length: {len(body)}\r\n\r\n").encode()+body)
+                              f"Content-Type: {mime}\r\nContent-Length: {len(body)}\r\n{extra_headers}\r\n").encode()+body)
         self.wfile = BytesIO()
         self.handle_one_request()
 

@@ -35,6 +35,11 @@
       "concept_id": "Compass",
       "target_id": "compass",
       "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Edit-RAG",
+      "target_id": "integrasi-rag",
+      "role": "canonical-owner"
     }
   ]
 }

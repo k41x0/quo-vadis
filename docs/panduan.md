@@ -57,7 +57,7 @@ Saat kamu pindah ruang, teks yang belum dikirim dan 30 pesan terakhir tetap ada 
 
 ### Perintah lokal Main Agent
 
-Ketik `atlas`, `tools` atau `kantor` untuk berpindah ruang. Ketik `koleksi` untuk memilih RAG. Ketik `panduan` untuk membuka buku, `monitoring` untuk daftar domain, atau `catatan`, `aktivitas` dan `pengaturan` untuk panel terkait. Pertanyaan lain masuk ke koleksi terpilih. Setiap pertanyaan diproses sendiri.
+Ketik `atlas`, `tools` atau `kantor` untuk berpindah ruang. Ketik `koleksi` untuk memilih RAG. Ketik `panduan` untuk membuka buku, `monitoring` untuk daftar domain, atau `catatan`, `aktivitas` dan `pengaturan` untuk panel terkait. Pertanyaan lain masuk ke koleksi terpilih. Setiap pertanyaan diproses sendiri. Koleksi terdaftar tidak bisa diedit; pengguna dapat menambah atau menghapus koleksi pribadi melalui Atlas.
 
 ## Tools dan monitoring
 

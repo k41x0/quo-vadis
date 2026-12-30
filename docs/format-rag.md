@@ -1,7 +1,5 @@
 # Format paket Atlas
 
-> Status: dokumen ini menjelaskan implementasi saat ini. Kebijakan produk terbaru tidak mengizinkan edit RAG. Mekanisme Ubah/penggantian yang masih dijelaskan merupakan perilaku lama yang menunggu rekonsiliasi, bukan kebijakan yang disetujui. Batas perubahan metadata dan konfigurasi koneksi belum ditetapkan.
-
 ## Format paket Atlas untuk RAG sendiri
 
 Unggah satu ZIP berisi **4–23 berkas UTF-8**. Tiga berkas JSON wajib mendeskripsikan koleksi, konsep dan relasinya. Tambahkan 1–20 sumber Markdown sebagai bukti jawaban. Isi `schema_version` dengan string `"1.0.0"` pada ketiga JSON. Atlas membuat indeks dan menghitung SHA-256 sendiri.
@@ -28,13 +26,13 @@ resources/
 | `knowledge/concept-mappings.json` | 1 | 1–5.000 relasi dari konsep ke dokumen. |
 | `resources/<nama>.md` | 1–20 | Teks yang boleh dikutip. Satu berkas bisa menjadi pemilik beberapa konsep. |
 
-Ukuran ZIP maksimum 3 MiB. Setelah dibuka, total ketiga JSON maksimum 512 KiB dan total Markdown maksimum 2 MiB. Gunakan kompresi Deflate atau tanpa kompresi. Hanya dua entri folder kosong `knowledge/` dan `resources/` yang boleh ikut. Hapus berkas tersembunyi, indeks hasil build, symlink, enkripsi dan jalur ganda.
+Versi lokal saat ini tidak menerapkan batas byte tetap pada berkas ZIP, JSON atau Markdown. Jumlah berkas dan aturan struktur tetap berlaku; kapasitas praktis bergantung pada RAM dan disk. Impor hanya dari sumber tepercaya. Gunakan kompresi Deflate atau tanpa kompresi. Hanya dua entri folder kosong `knowledge/` dan `resources/` yang boleh ikut. Hapus berkas tersembunyi, indeks hasil build, symlink, enkripsi dan jalur ganda.
 
 ## Variabel wajib untuk RAG
 
 Manifest memakai `schema_version`, `id`, `name`, `description`, `provenance` dan `resources`. Daftar konsep memakai `schema_version` dan `concepts`. Daftar relasi memakai `schema_version` dan `mappings`.
 
-Gunakan persis nama kolom di bawah. Semua kolom wajib, termasuk `description` dan `aliases` yang boleh bernilai `""` dan `[]`. Setiap nilai teks berupa string satu baris tanpa spasi di tepi. Kunci tambahan atau berulang ditolak. ID konsep dan sumber peka huruf besar, sepanjang 1–64 karakter huruf Latin ASCII atau angka, dengan tanda hubung tunggal antarkelompok. Pertahankan ID saat memperbarui koleksi yang sama.
+Gunakan persis nama kolom di bawah. Semua kolom wajib, termasuk `description` dan `aliases` yang boleh bernilai `""` dan `[]`. Setiap nilai teks berupa string satu baris tanpa spasi di tepi. Kunci tambahan atau berulang ditolak. ID konsep dan sumber peka huruf besar, sepanjang 1–64 karakter huruf Latin ASCII atau angka, dengan tanda hubung tunggal antarkelompok. Gunakan ID stabil untuk konsep dan sumber pada revisi paket yang disiapkan di luar Atlas.
 
 ### Identitas di manifest.json
 
@@ -123,13 +121,13 @@ python3 -m zipfile -c ../atlas-toko.zip manifest.json knowledge resources
 
 Buka **Atlas → + Tambah RAG → Paket Atlas**. Pilih ZIP dan periksa pratinjau. Contoh harus menampilkan 1 sumber, 1 konsep dan 1 relasi. Klik **Simpan RAG**, buka **Tanya Panduan Toko** lalu kirim `hari kirim`. Periksa bahwa jawabannya menyebut Selasa dan merujuk `resources/pengiriman.md`. Ulangi dengan `GC-001` untuk menguji ID.
 
-## Pencarian, integritas dan pembaruan
+## Pencarian, integritas dan revisi sumber
 
 Atlas memeriksa struktur dan isi sebelum menyimpan. Server membentuk indeks ID dan label serta indeks teks di memori sesuai kebutuhan. ID persis didahulukan, lalu label atau alias setelah normalisasi Unicode, kapitalisasi dan spasi. Kecocokan tunggal membatasi bukti ke pemilik utama. Pertanyaan bebas menggunakan pencarian kata di seluruh sumber koleksi aktif. Periksa sumber sebelum memakai hasilnya.
 
 Server menghitung `snapshot_sha256` dari daftar jalur dan SHA-256 setiap berkas. JSON memakai UTF-8 dengan kunci terurut tanpa spasi pemisah. Markdown memakai byte asli. Urutan entri ZIP, waktu dan kompresi tidak mengubah hasil. Sidik jari mendeteksi perubahan isi tanpa membuktikan identitas penerbit.
 
-Perbarui lewat **Koleksi → Ubah** dengan ZIP lengkap, `id` sama dan `provenance.revision` baru. Jika pemeriksaan gagal, koleksi terakhir tetap tersedia. Nomor `revision` pada profil API dikelola server untuk mencegah perubahan dari tab lama. Nomor itu terpisah dari versi sumber milik pengguna.
+RAG terdaftar tidak bisa diedit atau ditimpa. Saat membuat revisi ZIP di luar Atlas, perbarui `provenance.revision` jika isi berubah. Periksa ZIP lewat pratinjau dan tambahkan sebagai koleksi baru dengan nama serta ID paket unik. Jika ingin memakai kembali identitas lama, penghapusan eksplisit diperlukan; lihat [pengelolaan koleksi](atlas-rag.md#pilih-atau-hapus-koleksi). Nomor `revision` pada profil API tetap dibaca untuk kompatibilitas klien dan pemeriksaan versi saat bertanya atau menghapus; bukan izin edit.
 
 ## Cakupan aturan
 

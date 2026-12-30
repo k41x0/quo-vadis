@@ -127,6 +127,8 @@ def save(data, server_port):
     builtin = compass_config()
     if kind == "builtin" or (builtin and data.get("id") == builtin["id"]):
         raise AtlasError("Koleksi bawaan dilindungi.", 403)
+    if "id" in data or "revision" in data:
+        raise AtlasError("RAG yang terdaftar tidak dapat diedit. Tambahkan koleksi baru atau hapus koleksi lama secara eksplisit.", 403)
     endpoint, documents, meta = "", {}, None
     if kind == "package":
         meta, documents, digest = prepare_package(data.get("archive"))
@@ -140,53 +142,31 @@ def save(data, server_port):
         endpoint = text(data.get("endpoint"), 240, "alamat layanan")
         service_address(endpoint, server_port)
     elif kind == "documents":
-        if "files" in data or "id" not in data:
-            documents = validate_upload(data.get("files"))
+        documents = validate_upload(data.get("files"))
     elif kind != "package":
         raise AtlasError("Pilih jenis sumber RAG.")
     try:
         with database() as db:
             db.execute("BEGIN IMMEDIATE")
-            if "id" in data:
-                existing = lookup(db, data["id"], data.get("revision"))
-                if existing["kind"] != kind:
-                    raise AtlasError("Jenis koleksi tidak bisa diubah.")
-                if kind == "documents" and not documents:
-                    # The UI retains original filenames, including for pre-v1 collections.
-                    documents = dict(zip(json.loads(existing["files"]), json.loads(existing["documents"]).values()))
-            ident = data.get("id", uuid4().hex)
+            ident = uuid4().hex
             filenames = list(documents)
             if kind == "documents":
                 meta = package.quick_package(ident, name, description, documents)
                 documents = {r["path"]: documents[r["title"]] for r in meta[0]["resources"]}
                 digest = package.snapshot(meta, documents)
-            elif kind == "package" and "id" in data:
-                old = db.execute("SELECT * FROM packages WHERE collection_id=?", (ident,)).fetchone()
-                if not old or old["package_id"] != meta[0]["id"] or type(data.get("revision")) is not int:
-                    raise AtlasError("Gunakan paket dengan ID yang sama dan versi koleksi yang aktif.", 409)
-                previous = json.loads(old["metadata"])[0]["provenance"]
-                if old["snapshot"] != digest and previous["revision"] == meta[0]["provenance"]["revision"]:
-                    raise AtlasError("Perbarui provenance.revision saat isi paket berubah.", 409)
             if documents:
-                if "id" in data:
-                    build_index.cache_clear()
                 build_index(tuple(documents.items()))
             values = (name, name.casefold(), description, kind, json.dumps(filenames),
                       endpoint, json.dumps(documents, ensure_ascii=False), ident)
-            if "id" in data:
-                db.execute("""UPDATE collections SET name=?, name_key=?, description=?,
-                           kind=?, files=?, endpoint=?, documents=?, revision=revision+1 WHERE id=?""", values)
-            else:
-                db.execute("""INSERT INTO collections
-                           (name,name_key,description,kind,files,endpoint,documents,id)
-                           VALUES (?,?,?,?,?,?,?,?)""", values)
+            db.execute("""INSERT INTO collections
+                       (name,name_key,description,kind,files,endpoint,documents,id)
+                       VALUES (?,?,?,?,?,?,?,?)""", values)
             if meta:
                 db.execute("""INSERT INTO packages (collection_id,package_id,metadata,snapshot)
-                           VALUES (?,?,?,?) ON CONFLICT(collection_id) DO UPDATE SET
-                           metadata=excluded.metadata,snapshot=excluded.snapshot""",
+                           VALUES (?,?,?,?)""",
                            (ident, meta[0]["id"], json.dumps(meta), digest))
     except sqlite3.IntegrityError as error:
-        raise AtlasError("Nama atau ID paket sudah dipakai. Pilih Ubah untuk memperbarui.", 409) from error
+        raise AtlasError("Nama atau ID paket sudah dipakai. Gunakan identitas baru atau hapus koleksi lama secara eksplisit.", 409) from error
     return ident
 
 

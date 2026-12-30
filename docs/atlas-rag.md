@@ -1,7 +1,5 @@
 # Tambah RAG ke Atlas
 
-> Status: dokumen ini menjelaskan implementasi saat ini. Kebijakan produk terbaru tidak mengizinkan edit RAG. Mekanisme Ubah/penggantian yang masih dijelaskan merupakan perilaku lama yang menunggu rekonsiliasi, bukan kebijakan yang disetujui. Batas perubahan metadata dan konfigurasi koneksi belum ditetapkan.
-
 [← Panduan penggunaan](panduan.md) · [Integrasi tool](tools.md)
 
 ## Cara menambahkan dan mengintegrasikan RAG sendiri ke Atlas
@@ -15,15 +13,15 @@ Pemasangan lewat UI langsung berlaku tanpa mengedit kode atau memulai ulang serv
 
 ## Impor paket Atlas
 
-Di formulir, pilih **Baca aturan lengkap** untuk melihat spesifikasi di tab baru. Klik **Unduh contoh ZIP** untuk mencoba paket terkecil. Buka arsip untuk mempelajari manifest, daftar konsep, relasi dan satu dokumen contoh. Lihat [variabel, jumlah berkas dan batas ukuran](format-rag.md) sebelum membuat paket sendiri. Coba unggah contoh apa adanya. Pratinjau harus menunjukkan **Panduan Toko**, ID `atlas-toko`, 1 sumber, 1 konsep dan 1 relasi. Simpan lalu tanyakan “hari kirim” dan periksa kutipannya.
+Di formulir, pilih **Baca aturan lengkap** untuk melihat spesifikasi di tab baru. Klik **Unduh contoh ZIP** untuk mencoba paket terkecil. Buka arsip untuk mempelajari manifest, daftar konsep, relasi dan satu dokumen contoh. Lihat [variabel, jumlah berkas dan aturan impor](format-rag.md) sebelum membuat paket sendiri. Coba unggah contoh apa adanya. Pratinjau harus menunjukkan **Panduan Toko**, ID `atlas-toko`, 1 sumber, 1 konsep dan 1 relasi. Simpan lalu tanyakan “hari kirim” dan periksa kutipannya.
 
-Untuk memperbarui paket, pilih **Koleksi → Ubah**, pertahankan `id` di manifest dan ganti `provenance.revision` jika isi berubah. Unggah seluruh ZIP baru. Jika gagal, periksa nama jalur dan pastikan `canonical_owner` terdaftar di manifest serta pemetaan.
+Paket yang sudah terdaftar tidak dapat diedit. Siapkan revisi paket di luar Atlas dan periksa ZIP lewat pratinjau sebelum menambah koleksi baru. Nama dan ID paket harus unik di antara koleksi aktif. Lihat [pilih atau hapus koleksi](#pilih-atau-hapus-koleksi). Jika impor gagal, periksa jalur dan pastikan pemilik konsep terdaftar di manifest serta pemetaan.
 
 ## Impor cepat dokumen Markdown atau teks
 
 Atlas membuat satu konsep per nama berkas dan menetapkan dokumen itu sebagai pemilik utama. Judul berkas asli tetap terlihat di sitasi. Gunakan Paket Atlas untuk menambahkan alias atau menghubungkan satu konsep dengan beberapa sumber.
 
-Gunakan 1–20 berkas UTF-8 dengan ekstensi `.md` atau `.txt`, maksimal 2 MiB per koleksi. Gunakan nama berkas yang berbeda. Susun tiap topik dengan judul yang jelas dan paragraf pendek. Untuk Markdown, letakkan jawaban di bawah judul. Kode dalam blok berpagar tidak ikut diperingkat.
+Gunakan 1–20 berkas UTF-8 dengan ekstensi `.md` atau `.txt`, tanpa batas byte tetap yang diberlakukan oleh implementasi lokal saat ini. Kapasitas praktis bergantung pada RAM dan ruang disk. Gunakan nama berkas yang berbeda. Susun tiap topik dengan judul yang jelas dan paragraf pendek. Untuk Markdown, letakkan jawaban di bawah judul. Kode dalam blok berpagar tidak ikut diperingkat.
 
 Coba simpan contoh ini sebagai `pengiriman.md`, impor dengan nama koleksi **Pengiriman Cepat**, lalu kirim pertanyaan “Kapan jadwal pengiriman?” di Main Agent. Periksa nama berkas dan baris pada rujukan.
 
@@ -32,11 +30,11 @@ Coba simpan contoh ini sebagai `pengiriman.md`, impor dengan nama koleksi **Peng
 Pengiriman pesanan dilakukan setiap Selasa pukul 09.00.
 ```
 
-Impor membuat salinan dokumen. Perubahan pada berkas asli perlu diimpor ulang. Secara bawaan kamu mendapat petikan dari dokumen terpilih. Jika [model lokal](../atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal) sudah diaktifkan, model menerima pertanyaan dan bukti dari koleksi terpilih untuk menyusun jawaban.
+Impor membuat salinan dokumen. Perubahan pada berkas asli tidak otomatis terbaca; daftarkan koleksi baru bila diperlukan. Secara bawaan kamu mendapat petikan dari dokumen terpilih. Jika [model lokal](../atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal) sudah diaktifkan, model menerima pertanyaan dan bukti dari koleksi terpilih untuk menyusun jawaban.
 
 ## Sambungkan layanan RAG lokal
 
-Pilih **Layanan lokal** dan isi alamat lengkap endpoint layananmu, misalnya `http://127.0.0.1:9000/ask`. Layanan harus berjalan di mesin server Quo Vadis. Gunakan HTTP, host `127.0.0.1` atau `localhost`, port 1024–65535 selain port Quo Vadis, dan jalur tanpa parameter. Alamat eksternal, kredensial di URL dan pengalihan tidak didukung.
+Untuk menambah layanan baru, pilih **Layanan lokal** dan isi alamat lengkap endpoint layananmu, misalnya `http://127.0.0.1:9000/ask`. Layanan harus berjalan di mesin server Quo Vadis. Gunakan HTTP, host `127.0.0.1` atau `localhost`, port 1024–65535 selain port Quo Vadis, dan jalur tanpa parameter. Alamat eksternal, kredensial di URL dan pengalihan tidak didukung. Endpoint RAG yang telah terdaftar tidak dapat diedit; buat koleksi layanan baru bila alamat berubah.
 
 Saat menyimpan, Atlas memeriksa format alamat. Saat kamu bertanya, server mengirim satu permintaan POST JSON ke alamat itu. Layanan menerima pertanyaan seperti berikut.
 
@@ -52,12 +50,15 @@ Balas dengan HTTP 200 dan objek JSON yang berisi jawaban serta daftar label sumb
 
 Untuk hasil tanpa bukti, kirim `{"answer":"","sources":[]}`. Jawaban tanpa sumber tidak ditampilkan sebagai fakta. Batas waktu koneksi dan baca adalah 10 detik, ukuran respons maksimal 64 KiB. Jika layanan mati atau format respons salah, Main Agent menunjukkan gangguan. Pertanyaan tidak dialihkan ke koleksi lain.
 
-## Pilih, ubah atau hapus koleksi
+## Pilih atau hapus koleksi
 
 Buka **Atlas → Koleksi** atau klik nama sumber di kanan atas Main Agent. Pilih nama koleksi untuk membaca profilnya atau **Tanya** untuk menggunakannya. Draf dan pesan terpisah per koleksi selama tab terbuka. Memuat ulang aplikasi mengaktifkan Atlas Compass kembali. Koleksi pribadi tetap terdaftar.
 
-- **Ubah** pada impor cepat atau layanan memperbarui nama, deskripsi atau alamat layanan. Biarkan pilihan berkas kosong untuk mempertahankan salinan. Bila memilih berkas baru, sertakan seluruh dokumen yang ingin dipertahankan karena seluruh daftar lama akan diganti.
-- **Hapus** meminta konfirmasi lalu menghapus koleksi dari penyimpanan Quo Vadis. Berkas asli dan proses layanan tetap ada. Atlas Compass dilindungi dari perubahan melalui formulir ini.
+### Edit RAG dan memperbarui paket Atlas
+
+RAG terdaftar tidak dapat diedit di Quo Vadis, termasuk isi paket, dokumen, nama, deskripsi dan alamat layanan pada versi lokal ini. Tidak ada operasi update di UI atau API. Pengguna dapat membuat koleksi baru dengan nama dan ID paket unik atau menghapus koleksi lama secara eksplisit sebelum mendaftarkan ulang. Simpan berkas sumber dan siapkan serta periksa versi baru terlebih dahulu; penghapusan tidak dapat dibatalkan lewat UI. Layanan eksternal tetap mengelola datanya sendiri; Quo Vadis tidak menjamin isi layanan tidak berubah.
+
+**Hapus** meminta konfirmasi lalu menghapus koleksi dari penyimpanan Quo Vadis. Berkas asli dan proses layanan tetap ada. Atlas Compass tidak dapat diedit atau dihapus oleh pengguna lewat Atlas; perubahan dokumentasi bawaan adalah tanggung jawab pengembang proyek.
 
 ## Penyimpanan dan akses
 

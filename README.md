@@ -33,11 +33,11 @@ Tanpa Python, buka [public/index.html](public/index.html) langsung di browser. P
 
 Buka **Main Agent** dan tanyakan “Bagaimana cara integrasi RAG sendiri?” atau pilih salah satu dari empat topik. Buka rujukan untuk melihat sumber beserta nomor barisnya. Perintah lokal seperti `catatan` tetap membuka panel secara langsung.
 
-[Atlas Compass](atlas/atlas-compass/README.md) memakai profil koleksi dan tujuh sumber dokumentasi yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Aplikasi desktop berada di [tools/](tools/). Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel.
+[Atlas Compass](atlas/atlas-compass/README.md) memakai tujuh sumber dokumentasi (enam panduan dan satu profil Compass) yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Aplikasi desktop berada di [tools/](tools/). Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel.
 
 ## Tambahkan RAG sendiri
 
-Buka [Atlas](http://127.0.0.1:4141/#atlas) dan klik **+ Tambah RAG**. Pilih **Paket Atlas** untuk mengimpor [ZIP terstruktur](docs/format-rag.md). Tersedia juga **Impor cepat** untuk Markdown atau teks dan **Layanan lokal** untuk API RAG sendiri. Simpan lalu klik **Tanya**. Pilih sumber di kanan atas Main Agent untuk berpindah koleksi. Lihat [format dan batas impor](docs/atlas-rag.md).
+Buka [Atlas](http://127.0.0.1:4141/#atlas) dan klik **+ Tambah RAG**. Pilih **Paket Atlas** untuk mengimpor [ZIP terstruktur](docs/format-rag.md). Tersedia juga **Impor cepat** untuk Markdown atau teks dan **Layanan lokal** untuk API RAG sendiri. Simpan lalu klik **Tanya**. Pilih sumber di kanan atas Main Agent untuk berpindah koleksi. Koleksi terdaftar hanya-baca; pengguna dapat menambah atau menghapus koleksi pribadi, bukan mengeditnya. Lihat [format dan aturan impor](docs/atlas-rag.md).
 
 Koleksi tambahan tersimpan di `.quo-vadis/atlas.sqlite3` dan dibagikan ke semua tab yang mengakses server yang sama. Gunakan server ini hanya untuk pemakaian lokal pribadi.
 
@@ -70,4 +70,4 @@ Jalankan `python3 -B -m unittest -v` untuk menguji aset publik, panduan bawaan d
 
 ## Arah produk dan status
 
-Target produk mencakup Docs/Atlas Compass, RAG pengguna, agent/sub-agent lintas penyedia, Tools dan Monitoring. Penggunaan lokal direkomendasikan; server/online, Docker, Podman dan aplikasi Android merupakan target, bukan kemampuan yang telah diverifikasi. Desktop menggunakan WebUI. Kebijakan RAG tidak mengizinkan edit; versi saat ini masih memiliki mekanisme edit yang menunggu rekonsiliasi implementasi. Format tool dan cakupan monitoring belum ditetapkan.
+Target produk mencakup Docs/Atlas Compass, RAG pengguna, agent/sub-agent lintas penyedia, Tools dan Monitoring. Penggunaan lokal direkomendasikan; server/online, Docker, Podman dan aplikasi Android merupakan target, bukan kemampuan yang telah diverifikasi. Desktop menggunakan WebUI. Kontrak lokal tidak menyediakan edit koleksi melalui UI atau API. Format tool dan cakupan monitoring belum ditetapkan.

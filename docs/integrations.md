@@ -1,6 +1,6 @@
 # Integrasi dan skenario penerimaan
 
-> Status: dokumen ini menjelaskan implementasi saat ini. Kebijakan produk terbaru tidak mengizinkan edit RAG. Mekanisme Ubah/penggantian yang masih dijelaskan merupakan perilaku lama yang menunggu rekonsiliasi, bukan kebijakan yang disetujui. Batas perubahan metadata dan konfigurasi koneksi belum ditetapkan.
+> Kontrak versi lokal: koleksi terdaftar bersifat hanya-baca; pengguna dapat menambah, memilih, bertanya dan menghapus koleksi pribadi, bukan mengeditnya.
 
 ## Versi bawaan
 
@@ -10,7 +10,7 @@
 
 Sesuai keputusan QV-007, [Atlas Compass](../atlas/atlas-compass/README.md) menjadi satu-satunya RAG bawaan. Lihat [alur kerja](logic-flow.md) untuk pembagian tanggung jawab browser, server dan layanan model opsional.
 
-[UI Atlas](../atlas/ui.js) membaca profil lewat `GET /api/rags`. Formulir menyimpan atau memperbarui koleksi lewat `POST /api/rags/save`. `POST /api/rags/delete` menghapus koleksi pengguna. Server menentukan sumber dari ID yang terdaftar. Klien tidak bisa memilih lokasi berkas pada server.
+[UI Atlas](../atlas/ui.js) membaca profil lewat `GET /api/rags`. Formulir hanya menambah koleksi lewat `POST /api/rags/save`. `POST /api/rags/delete` menghapus koleksi pengguna. Server menentukan sumber dari ID yang terdaftar. Klien tidak bisa memilih lokasi berkas pada server.
 
 ## Integrasi pilihan pengguna
 
@@ -46,6 +46,6 @@ Acuan desain adalah `k41-core/k41-atlas/atlas-seo` pada revisi `89644bb7`. Tabel
 | `map-manifest.json`, `public-derived/manifest.json` | Jaga keterkaitan revisi dan sumber. Quo Vadis menyertakan ID dokumen, revisi, lokasi baris dan petikan dari Markdown. |
 | `retrieval-v2/entry.json`, `retrieval-efficiency.md`, `synchronization.md` | Cek identitas sebelum pencarian teks. Periksa kesesuaian snapshot sebelum menjawab dan batasi jumlah petikan yang dikirim ke model. |
 
-Atlas SEO memisahkan data sumber dari banyak artefak turunan seperti peta, indeks dan rekaman JSONL. Jumlahnya mengikuti koleksi. Untuk pemakaian lokal, Quo Vadis menetapkan sendiri tiga JSON wajib, 1–20 Markdown, ukuran maksimum, satu pemilik per konsep dan versi `1.0.0`. Pengguna tidak perlu mengunggah indeks, peta atau kode. Paket ini tidak menerima ekspor asli Atlas SEO secara langsung. Tidak ada isi koleksi tersebut yang disertakan.
+Atlas SEO memisahkan data sumber dari banyak artefak turunan seperti peta, indeks dan rekaman JSONL. Jumlahnya mengikuti koleksi. Untuk pemakaian lokal, Quo Vadis menetapkan sendiri tiga JSON wajib, 1–20 Markdown, satu pemilik per konsep dan versi `1.0.0`. Pengguna tidak perlu mengunggah indeks, peta atau kode. Paket ini tidak menerima ekspor asli Atlas SEO secara langsung. Tidak ada isi koleksi tersebut yang disertakan.
 
-`GET /api/rags/format.md` menyajikan panduan sebagai teks. `GET /api/rags/template.zip` memberikan contoh fiktif. `POST /api/rags/inspect` menerima `{"archive":"<ZIP dalam Base64>"}` dan mengembalikan profil, jumlah, daftar jalur dan hash tanpa menyimpan. Untuk membuat koleksi, kirim data yang sama beserta `"kind":"package"` ke `POST /api/rags/save`. Untuk mengganti, sertakan juga `id` internal dan `revision` dari `GET /api/rags`. Server memeriksa ulang ZIP dan mengganti metadata beserta dokumen dalam satu transaksi. Nama dan ID paket yang bentrok ditolak saat menyimpan.
+`GET /api/rags/format.md` menyajikan panduan sebagai teks. `GET /api/rags/template.zip` memberikan contoh fiktif. `POST /api/rags/inspect` menerima `{"archive":"<ZIP dalam Base64>"}` dan mengembalikan profil, jumlah, daftar jalur dan hash tanpa menyimpan. Untuk membuat koleksi, kirim data yang sama beserta `"kind":"package"` ke `POST /api/rags/save`. Klien juga dapat mengirim ZIP langsung dengan Content-Type application/zip. Server memeriksa ulang ZIP dan membuat koleksi serta metadata dalam satu transaksi. Operasi simpan dengan field `id` atau `revision` (JSON) atau header lama X-Atlas-Id/X-Atlas-Revision (ZIP) ditolak HTTP 403. Nama atau ID paket bentrok ditolak HTTP 409; tidak ada penimpaan.

@@ -62,6 +62,19 @@
       "aliases": [],
       "scope": "Panduan bawaan",
       "canonical_owner": "compass"
+    },
+    {
+      "concept_id": "Edit-RAG",
+      "label": "Edit RAG",
+      "aliases": [
+        "ubah RAG",
+        "update RAG",
+        "edit koleksi",
+        "ubah koleksi",
+        "perbarui RAG"
+      ],
+      "scope": "Koleksi terdaftar hanya-baca; penambahan dan penghapusan eksplisit",
+      "canonical_owner": "integrasi-rag"
     }
   ]
 }

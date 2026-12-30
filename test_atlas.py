@@ -78,19 +78,28 @@ class AtlasCatalogue(unittest.TestCase):
         self.assertLessEqual(len(result["sources"][0]["excerpt"]), 2000)
         self.assertEqual(result["sources"][0]["end"], 421)
 
-    def test_update_delete_and_protection(self):
-        ident = self.api("/save", self.docs)["id"]
+    def test_no_edit_delete_and_protection(self):
+        saved = self.api("/save", self.docs)
+        ident = saved["id"]
+        question = {"id": ident, "query": "Produksi Zolara"}
         self.api("/save", dict(self.docs, name="PABRIK"), 409)
-        self.api("/save", {"id":ident, "kind":"documents", "name":"Baru"})
-        question = {"id":ident, "query":"Produksi Zolara"}
+        for change in [
+            {"id": ident, "kind": "documents", "name": "Baru"},
+            dict(self.docs, id=ident, description="Baru"),
+            dict(self.docs, id=ident, files=[{"name": "baru.md", "text": "Unit Ziun."}]),
+            dict(self.docs, id=ident, revision=1),
+            dict(self.docs, revision=1, name="Duplikat"),
+            dict(self.docs, id=None, name="Duplikat"),
+        ]:
+            self.api("/save", change, 403)
+        self.assertEqual(self.api()["items"], saved["items"])
         self.assertIn("715", self.api("/ask", question)["answer"])
-        self.api("/save", dict(self.docs, id=ident, files=[{"name":"baru.md", "text":"Unit Ziun."}]))
-        self.assertEqual(self.api("/ask", question)["sources"], [])
-        self.api("/delete", {"id":ident})
+        self.api("/delete", {"id": ident})
         self.api("/ask", question, 404)
-        self.api("/delete", {"id":self.builtin["id"]}, 403)
+        self.api("/delete", {"id": self.builtin["id"]}, 403)
         self.api("/save", dict(self.docs, id=self.builtin["id"]), 403)
         self.assertEqual(self.api()["items"], [self.builtin])
+        self.assertNotEqual(self.api("/save", self.docs)["id"], ident)
 
     def test_invalid_sources(self):
         for file in [{"name":"berkas.py","text":"abc"}, {"name":"../a.md","text":"a"},
@@ -124,9 +133,10 @@ class AtlasCatalogue(unittest.TestCase):
         self.api("/ask",question,502)
         connection.return_value.request.side_effect = TimeoutError()
         self.api("/ask",question,502)
-        self.api("/save",dict(self.service,id=saved["id"],endpoint="http://127.0.0.1:9100/ask"))
+        self.api("/save",dict(self.service,id=saved["id"],endpoint="http://127.0.0.1:9100/ask"),403)
+        self.assertEqual(self.api()["items"], saved["items"])
         connection.reset_mock()
-        self.api("/ask",question,409)
+        self.api("/ask",dict(question, revision=2),409)
         connection.assert_not_called()
 
     def test_documented_example_and_preview(self):
@@ -158,30 +168,29 @@ class AtlasCatalogue(unittest.TestCase):
             db.execute("UPDATE collections SET documents='{}'")
         self.api("/ask", {"id": saved["id"], "query": "hari kirim"}, 503)
 
-    def test_package_replacement_requires_id_and_revision_and_is_atomic(self):
+    def test_package_is_read_only_and_can_be_explicitly_reimported(self):
         files = template()
         saved = self.api("/save", {"kind": "package", "archive": archive(files)})
         ident = saved["id"]
-        manifest = files["manifest.json"]
-        manifest["name"] = "Toko ganti nama"
-        self.api("/save", {"kind": "package", "archive": archive(files)}, 409)
-        update = {"kind": "package", "id": ident, "revision": 1}
+        files["manifest.json"]["provenance"]["revision"] = "versi-2"
         files["resources/pengiriman.md"] = "# Jadwal pengiriman\nSetiap Rabu."
-        self.api("/save", dict(update, archive=archive(files)), 409)
-        manifest["provenance"]["revision"] = "versi-2"
-        manifest["id"] = "atlas-baru"
-        self.api("/save", dict(update, archive=archive(files)), 409)
-        manifest["id"] = "atlas-toko"
-        update["archive"] = archive(files)
-        self.api("/save", dict(update, revision=None), 409)
+        data = {"kind": "package", "archive": archive(files)}
+        self.api("/inspect", data)
+        self.api("/save", data, 409)
+        self.api("/save", dict(data, id=ident, revision=1), 403)
+        raw = atlas.package.example_zip()
+        for headers in [f"X-Atlas-Id: {ident}\r\nX-Atlas-Revision: 1\r\n",
+                        f"X-Atlas-Id: {ident}\r\n", "X-Atlas-Revision: 1\r\n"]:
+            response = Request("POST", "/api/rags/save", "127.0.0.1:4141",
+                               body=raw, mime="application/zip", extra_headers=headers)
+            self.assertTrue(response.wfile.getvalue().startswith(b"HTTP/1.0 403"))
         self.assertEqual(self.api()["items"], saved["items"])
         self.assertIn("Selasa", self.api("/ask", {"id": ident, "query": "hari kirim"})["answer"])
-        self.api("/save", update)
-        self.api("/save", update, 409)
-        self.api("/ask", {"id": ident, "revision": 1, "query": "hari kirim"}, 409)
-        self.assertIn("Rabu", self.api("/ask", {"id": ident, "query": "hari kirim"})["answer"])
-        self.api("/delete", {"id": ident, "revision": 2})
-        self.api("/save", {"kind": "package", "archive": archive(files)})
+        self.api("/delete", {"id": ident, "revision": 1})
+        replacement = self.api("/save", data)["id"]
+        self.assertNotEqual(replacement, ident)
+        self.api("/ask", {"id": ident, "query": "hari kirim"}, 404)
+        self.assertIn("Rabu", self.api("/ask", {"id": replacement, "query": "hari kirim"})["answer"])
 
     def test_ambiguous_alias_and_ownership(self):
         files = template()
@@ -246,7 +255,7 @@ class AtlasCatalogue(unittest.TestCase):
             db.execute("UPDATE collections SET documents=?", (json.dumps(originals),))
         question = {"id": ident, "query": "Produksi Zolara"}
         self.assertIn("715", self.api("/ask", question)["answer"])
-        self.api("/save", {"id": ident, "kind": "documents", "name": "Baru"})
+        self.api("/save", {"id": ident, "kind": "documents", "name": "Baru"}, 403)
         self.assertEqual(self.api("/ask", question)["sources"][0]["path"], "mesin.md")
 
     def test_imports_above_former_size_limits(self):

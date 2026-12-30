@@ -2,17 +2,17 @@
 
 ## Apa itu Atlas Compass?
 
-Atlas Compass adalah satu-satunya RAG bawaan Quo Vadis. Ia membantu pengguna memahami arsitektur, alur kerja, penggunaan kantor, serta cara memasang RAG dan tool sendiri. Buka Main Agent dan ajukan pertanyaan dalam bahasa Indonesia. Di buku Atlas, tombol **Tanya Atlas Compass** membuka percakapan yang sama.
+Atlas Compass adalah satu-satunya RAG bawaan Quo Vadis. Ia membantu pengguna memahami penggunaan dan kustomisasi Quo Vadis serta membantu AI dan pengembang memahami, mengembangkan dan memelihara sistem berdasarkan dokumentasi publik. Ia bukan sumber keputusan governance internal atau bukti kemampuan agent otonom. Buka Main Agent dan ajukan pertanyaan dalam bahasa Indonesia. Di buku Atlas, tombol **Tanya Atlas Compass** membuka percakapan yang sama.
 
 ## Lokasi sumber pengetahuan RAG Atlas Compass
 
 [Manifest](manifest.json) mendaftarkan profil ini dan enam panduan dari `docs/`. [Panduan](../../docs/panduan.md) menjelaskan penggunaan sehari-hari. [Arsitektur](../../docs/architecture.md) dan [logic flow](../../docs/logic-flow.md) menjelaskan komponen serta aliran data. [Integrasi RAG](../../docs/atlas-rag.md), [format paket](../../docs/format-rag.md) dan [integrasi tool](../../docs/tools.md) berisi aturan dan tutorial.
 
-Dokumen proyek lain, data monitoring, riwayat, catatan pribadi dan kredensial tidak termasuk dalam indeks. Hanya masukkan informasi yang boleh dibaca pengguna Quo Vadis ke dalam sumber terdaftar.
+Hanya sumber yang terdaftar dalam manifest menjadi korpus; dokumen governance internal, dokumen proyek lain, data monitoring, riwayat, catatan pribadi dan kredensial tidak termasuk dalam indeks. Hanya masukkan informasi yang boleh dibaca pengguna Quo Vadis ke dalam sumber terdaftar.
 
 ## Cara memperbarui pengetahuan dan indeks Atlas Compass
 
-Edit salah satu dokumen terdaftar di `docs/`. Gunakan judul Markdown yang spesifik dan tulis jawaban singkat atau langkah utama tepat di bawahnya. Simpan berkas lalu ajukan pertanyaan lagi. Server memeriksa isi pada setiap pertanyaan dan membangun ulang indeks di memori saat teks berubah.
+Pengembang proyek dapat memperbarui dokumen terdaftar dalam repositori, bukan lewat menu edit RAG pengguna. Pengguna tidak dapat mengedit atau menghapus Compass melalui Atlas. Gunakan judul Markdown yang spesifik dan tulis jawaban singkat atau langkah utama tepat di bawahnya. Simpan berkas lalu ajukan pertanyaan lagi. Server memeriksa isi pada setiap pertanyaan dan membangun ulang indeks di memori saat teks berubah. Untuk perubahan dokumentasi yang dipublikasikan, perbarui `provenance.revision` di manifest; jawaban juga menyertakan `snapshot_sha256` yang dihitung dari sumber dan metadata aktual. Revisi adalah label publikasi, bukan hash commit.
 
 Untuk menambah rujukan pada panduan bawaan, daftarkan jalur Markdown di `resources` pada [manifest](manifest.json), lalu perbarui [konsep](knowledge/concepts.json) dan [pemetaan](knowledge/concept-mappings.json). Setiap sumber memerlukan setidaknya satu relasi. Untuk dokumen pribadi, gunakan [Atlas → Tambah RAG](../../docs/atlas-rag.md) agar data tetap terpisah dari panduan.
 

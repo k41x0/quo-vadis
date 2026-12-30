@@ -40,6 +40,17 @@ class Documentation(unittest.TestCase):
                     lines = (compass.ROOT/src["path"]).read_text().splitlines()
                     self.assertEqual(src["excerpt"], "\n".join(lines[src["start"]-1:src["end"]]))
 
+    def test_read_only_collection_guidance(self):
+        for query in ["edit RAG", "ubah RAG", "update RAG", "cara edit metadata RAG",
+                      "cara mengubah endpoint RAG", "Bagaimana memperbarui paket Atlas?"]:
+            with self.subTest(query=query):
+                result = compass.ask_compass(query)
+                self.assertEqual(result["mode"], "extract")
+                self.assertIn("tidak dapat diedit", result["answer"])
+                self.assertTrue(all(s["revision"] == compass.compass_meta()[0]["provenance"]["revision"] for s in result["sources"]))
+                self.assertRegex(result["snapshot_sha256"], r"^[a-f0-9]{64}$")
+                self.assertNotIn("Koleksi → Ubah", result["answer"])
+
     def test_two_topics_keep_separate_citations(self):
         for query, files in [
             ("Arsitektur dan logic flow Quo Vadis", ["architecture.md", "logic-flow.md"]),

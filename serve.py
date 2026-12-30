@@ -85,6 +85,10 @@ class LocalUI(BaseHTTPRequestHandler):
             if size <= 0 or (not importing and size > 4096):
                 return self.json_reply({"error": "Periksa ukuran permintaan."}, 400)
             if mime == "application/zip":
+                # Legacy ZIP edit headers must not silently create a new collection.
+                if self.path == "/api/rags/save" and ("X-Atlas-Id" in self.headers or
+                                                       "X-Atlas-Revision" in self.headers):
+                    return self.json_reply({"error": "RAG yang terdaftar tidak dapat diedit."}, 403)
                 # ZIP needs seekable input. Keep only one transfer chunk in RAM.
                 with TemporaryFile() as upload:
                     while size:
@@ -95,8 +99,6 @@ class LocalUI(BaseHTTPRequestHandler):
                         size -= len(chunk)
                     upload.seek(0)
                     data = {"kind": "package", "archive": upload}
-                    if "X-Atlas-Id" in self.headers:
-                        data.update(id=self.headers["X-Atlas-Id"], revision=int(self.headers.get("X-Atlas-Revision", "")))
                     return self.handle_rag(data)
             data = json.loads(self.rfile.read(size))
             if not isinstance(data, dict):

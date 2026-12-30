@@ -13,10 +13,6 @@ async function atlasRequest(path='',data) {
   const zip=data?.archive instanceof File;
   const headers={};
   if(data)headers['Content-Type']=zip?'application/zip':'application/json';
-  if(zip && data.id) {
-    headers['X-Atlas-Id']=data.id;
-    headers['X-Atlas-Revision']=String(data.revision);
-  }
   try {
     const response=await fetch('/api/rags'+path,{
       method:data?'POST':'GET',headers,
@@ -88,7 +84,7 @@ function renderShelf(items,revealId) {
     book.setAttribute('aria-label','Buka buku '+rag.name);
     book.setAttribute('aria-haspopup','dialog');
     book.onclick=()=>openPanel('collection',rag);
-    // Keep the same cover colour across edits and reordering.
+    // Keep the same cover colour across reordering.
     const colours=[68,116,158,208,255,308];
     const hash=Array.from(rag.id).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
     book.style.setProperty('--hue',(rag.kind==='builtin'?0:colours[hash%colours.length])+'deg');
@@ -209,8 +205,7 @@ panels.rags=async function showRags() {
     const actions=element('div','','row');
     actions.append(ragButton('Tanya',()=>useRag(rag),'action'));
     if(rag.kind!=='builtin') {
-      actions.append(ragButton('Ubah',()=>openPanel('ragForm',rag)),
-        ragButton('Hapus',()=>openPanel('ragDelete',rag),'outline danger'));
+      actions.append(ragButton('Hapus',()=>openPanel('ragDelete',rag),'outline danger'));
     }
     card.append(actions);
     list.append(card);
@@ -230,9 +225,8 @@ async function upload(files) {
   }));
 }
 
-panels.ragForm=function showRagForm(rag) {
+panels.ragForm=function showRagForm() {
   if(!atlasServer)return content.append(element('p',localHelp));
-  if(rag)$('#title').textContent='Ubah RAG';
   const form=element('form','','rag-form');
   form.innerHTML=`
     <fieldset>
@@ -260,7 +254,7 @@ panels.ragForm=function showRagForm(rag) {
     </label>
     <p class="rag-error" role="alert"></p>
     <div class="row"><button type="button" class="outline" data-open="rags">Batal</button><button class="action" type="submit">Simpan RAG</button></div>`;
-  if(!rag && currentRoom==='library') {
+  if(currentRoom==='library') {
     const cancel=form.querySelector('[data-open=rags]');
     delete cancel.dataset.open;
     cancel.onclick=()=>dialog.close();
@@ -284,7 +278,6 @@ panels.ragForm=function showRagForm(rag) {
     try {
       const info=await atlasRequest('/inspect',{archive:file});
       if(current!==attempt)return;
-      if(rag && rag.package?.package_id!==info.package_id)throw new Error('Pilih ZIP dengan ID '+rag.package.package_id+'.');
       preview.replaceChildren(element('strong',info.name),element('span',info.package_id+' · '+info.provenance.revision),
         element('span',packageInfo(info)),element('small','SHA-256 · '+info.snapshot_sha256.slice(0,12)+'…'));
       archive=file;
@@ -295,21 +288,6 @@ panels.ragForm=function showRagForm(rag) {
       error.textContent=err.message;
     }
   };
-  if(rag) {
-    fields.kind.value=rag.kind;
-    form.querySelector('fieldset').hidden=true;
-    fields.namedItem('name').value=rag.name;
-    fields.description.value=rag.description;
-    fields.endpoint.value=rag.endpoint;
-    if(rag.kind==='package') {
-      form.querySelector('.package p').firstChild.textContent='Pilih ulang paket '+rag.package.package_id+
-        ' dengan revisi baru untuk mengganti seluruh isi. Revisi aktif · '+rag.package.provenance.revision+' ';
-    }
-    if(rag.kind==='documents') {
-      const previous=element('small','Saat ini: '+rag.files.join(', ')+'. Pilih ulang hanya jika ingin mengganti semua dokumen.');
-      fileInput.before(previous);
-    }
-  }
   function showType() {
     const kind=fields.kind.value;
     const service=kind==='service', pack=kind==='package';
@@ -320,7 +298,7 @@ panels.ragForm=function showRagForm(rag) {
     fields.endpoint.disabled=!service;
     fields.endpoint.required=service;
     fileInput.disabled=kind!=='documents';
-    fileInput.required=kind==='documents' && !rag;
+    fileInput.required=kind==='documents';
     zip.disabled=!pack;
     zip.required=pack;
     if(!pack) {
@@ -342,7 +320,6 @@ panels.ragForm=function showRagForm(rag) {
     error.textContent='';
     try {
       const data={kind:fields.kind.value};
-      if(rag)Object.assign(data,{id:rag.id,revision:rag.revision});
       if(data.kind==='package')data.archive=archive;
       else {
         data.name=name.value;
@@ -353,7 +330,6 @@ panels.ragForm=function showRagForm(rag) {
       const result=await atlasRequest('/save',data);
       updateRags(result.items,result.id);
       const saved=result.items.find(item=>item.id===result.id);
-      if(rag && agent.current.id===rag.id)agent.select(saved);
       if(dialog.open && form.isConnected)openPanel('collection',saved);
       notify('RAG tersimpan');
     } catch(err) {

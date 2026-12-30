@@ -2,10 +2,10 @@
   "schema_version": "1.0.0",
   "id": "atlas-compass",
   "name": "Atlas Compass",
-  "description": "Panduan Quo Vadis, arsitektur, alur kerja, serta integrasi RAG dan tool.",
+  "description": "Panduan publik penggunaan, kustomisasi, arsitektur dan pemeliharaan Quo Vadis.",
   "provenance": {
     "source": "Quo Vadis",
-    "revision": "workspace"
+    "revision": "docs-2026-12-31.1"
   },
   "resources": [
     {
