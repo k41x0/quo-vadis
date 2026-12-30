@@ -65,6 +65,11 @@
       "concept_id": "Retrieval-API",
       "target_id": "integrasi-rag",
       "role": "canonical-owner"
+    },
+    {
+      "concept_id": "RAG-Kategori",
+      "target_id": "integrasi-rag",
+      "role": "canonical-owner"
     }
   ]
 }

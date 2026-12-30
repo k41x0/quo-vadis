@@ -37,7 +37,7 @@ Buka **Main Agent** dan tanyakan “Bagaimana cara integrasi RAG sendiri?” ata
 
 ## Tambahkan RAG sendiri
 
-Buka [Atlas](http://127.0.0.1:4141/#atlas) dan klik **+ Tambah RAG**. Pilih **Paket Atlas** untuk mengimpor [ZIP terstruktur](docs/format-rag.md). Tersedia juga **Impor cepat** untuk Markdown atau teks dan **Layanan lokal** untuk API RAG sendiri. Simpan lalu klik **Tanya**. Pilih sumber di kanan atas Main Agent untuk berpindah koleksi. Koleksi terdaftar hanya-baca; pengguna dapat menambah atau menghapus koleksi pribadi, bukan mengeditnya. Lihat [format dan aturan impor](docs/atlas-rag.md).
+Buka [Atlas](http://127.0.0.1:4141/#atlas) dan klik **+ Tambah RAG**. Pilih **Atlas-managed RAG** untuk mengimpor [Paket Atlas ZIP terstruktur](docs/format-rag.md) atau **Impor cepat** untuk Markdown/teks. Pilih **External RAG** untuk menghubungkan layanan RAG independen yang saat ini berjalan di localhost; API remote belum didukung. Simpan lalu klik **Tanya**. Pilih sumber di kanan atas Main Agent untuk berpindah koleksi. Koleksi terdaftar hanya-baca; pengguna dapat menambah atau menghapus koleksi pribadi, bukan mengeditnya. Lihat [format dan aturan impor](docs/atlas-rag.md).
 
 Koleksi tambahan tersimpan di `.quo-vadis/atlas.sqlite3` dan dibagikan ke semua tab yang mengakses server yang sama. Gunakan server ini hanya untuk pemakaian lokal pribadi.
 

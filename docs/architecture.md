@@ -14,7 +14,7 @@ Antarmuka memakai HTML, CSS, JavaScript dan Canvas untuk ikon. Backend memakai P
 
 ## Backend Python dan API Atlas Compass
 
-[Server lokal](../serve.py) mendengarkan di 127.0.0.1 pada port 4141. GET menyajikan aset publik dan daftar koleksi via `/api/rags`. POST ke `/api/rags/ask` menerima JSON dengan `id` koleksi dan `query` sepanjang 1–500 karakter. Hasil berisi `answer`, `mode`, `sources` dan metrik pada jalur lokal. `POST /api/rags/retrieve` memakai pipeline bukti sama tanpa memanggil model; lihat [kontrak retrieval](atlas-rag.md#api-retrieval-atlas). Nomor baris sumber dimulai dari 1. Jalur `/api/atlas-compass` tetap menerima pertanyaan klien lama. Lihat [alur permintaan](logic-flow.md#alur-kerja-dan-pertanyaan-atlas-compass).
+[Server lokal](../serve.py) mendengarkan di 127.0.0.1 pada port 4141. GET menyajikan aset publik dan daftar koleksi via `/api/rags`. Profil membedakan Atlas-managed RAG (Compass, paket, dokumen) dari External RAG (layanan independen) dengan kategori dan kemampuan jalur API yang diturunkan dari jenis koleksi. Layanan eksternal saat ini dibatasi ke HTTP loopback; format pengetahuan internalnya tidak ditentukan Atlas. POST ke `/api/rags/ask` menerima JSON dengan `id` koleksi dan `query` sepanjang 1–500 karakter. Hasil berisi `answer`, `mode`, `sources` dan metrik pada jalur lokal. `POST /api/rags/retrieve` memakai pipeline bukti sama tanpa memanggil model; lihat [kontrak retrieval](atlas-rag.md#api-retrieval-atlas). Nomor baris sumber dimulai dari 1. Jalur `/api/atlas-compass` tetap menerima pertanyaan klien lama. Lihat [alur permintaan](logic-flow.md#alur-kerja-dan-pertanyaan-atlas-compass).
 
 ## Hosting dan deployment Vercel
 

@@ -125,6 +125,17 @@
       ],
       "scope": "Kontrak mengambil bukti tanpa membuat jawaban",
       "canonical_owner": "integrasi-rag"
+    },
+    {
+      "concept_id": "RAG-Kategori",
+      "label": "Kategori RAG",
+      "aliases": [
+        "jenis RAG",
+        "Atlas-managed RAG",
+        "External RAG"
+      ],
+      "scope": "Pemisahan pengelolaan sumber, koneksi dan kemampuan retrieval",
+      "canonical_owner": "integrasi-rag"
     }
   ]
 }

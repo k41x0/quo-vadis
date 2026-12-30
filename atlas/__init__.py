@@ -40,6 +40,20 @@ def database():
         yield db
 
 
+def collection_category(kind):
+    if kind in ("builtin", "package", "documents"):
+        return "atlas-managed"
+    if kind == "service":
+        return "external"
+    raise AtlasError("Pilih jenis sumber RAG.")
+
+
+def catalogue_profile(item):
+    category = collection_category(item["kind"])
+    return dict(item, category=category,
+                capabilities={"ask": True, "retrieve": category == "atlas-managed"})
+
+
 def catalogue():
     builtin = compass_config()
     items = [dict(builtin, kind="builtin")] if builtin else []
@@ -52,7 +66,7 @@ def catalogue():
                 if metadata:
                     item["package"] = package.summary(json.loads(metadata), digest)
                 items.append(item)
-    return items
+    return [catalogue_profile(item) for item in items]
 
 
 def prepare_package(encoded):
@@ -66,7 +80,8 @@ def prepare_package(encoded):
 def inspect_package(encoded):
     meta, docs, digest = prepare_package(encoded)
     return dict(package.summary(meta, digest), name=meta[0]["name"],
-                description=meta[0]["description"], files=list(docs))
+                description=meta[0]["description"], files=list(docs),
+                category=collection_category("package"))
 
 
 def text(value, limit, label, required=True):
@@ -130,6 +145,9 @@ def save(data, server_port):
         raise AtlasError("Koleksi bawaan dilindungi.", 403)
     if "id" in data or "revision" in data:
         raise AtlasError("RAG yang terdaftar tidak dapat diedit. Tambahkan koleksi baru atau hapus koleksi lama secara eksplisit.", 403)
+    category = collection_category(kind)
+    if "category" in data and data["category"] != category:
+        raise AtlasError("Kategori RAG tidak sesuai dengan jenis sumber.")
     endpoint, documents, meta = "", {}, None
     if kind == "package":
         meta, documents, digest = prepare_package(data.get("archive"))

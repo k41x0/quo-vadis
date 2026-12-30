@@ -8,9 +8,9 @@
 
 ## Atlas Compass
 
-Sesuai keputusan QV-007, [Atlas Compass](../atlas/atlas-compass/README.md) menjadi satu-satunya RAG bawaan. Lihat [alur kerja](logic-flow.md) untuk pembagian tanggung jawab browser, server dan layanan model opsional.
+[Atlas Compass](../atlas/atlas-compass/README.md) menjadi satu-satunya RAG bawaan. Lihat [alur kerja](logic-flow.md) untuk pembagian tanggung jawab browser, server dan layanan model opsional.
 
-[UI Atlas](../atlas/ui.js) membaca profil lewat `GET /api/rags`. Formulir hanya menambah koleksi lewat `POST /api/rags/save`. `POST /api/rags/delete` menghapus koleksi pengguna. Server menentukan sumber dari ID yang terdaftar. Klien tidak bisa memilih lokasi berkas pada server.
+[UI Atlas](../atlas/ui.js) membaca profil lewat `GET /api/rags`, termasuk kategori dan kemampuan API yang diturunkan dari jenis koleksi. Atlas-managed RAG mencakup Compass, paket dan impor cepat; External RAG menyambungkan layanan independen tanpa mewajibkan format paket. Saat ini koneksi External RAG hanya lokal dan mendukung tanya jawab. Formulir hanya menambah koleksi lewat `POST /api/rags/save`. `POST /api/rags/delete` menghapus koleksi pengguna. Server menentukan sumber dari ID yang terdaftar. Klien tidak bisa memilih lokasi berkas pada server.
 
 ## Integrasi pilihan pengguna
 
@@ -27,6 +27,7 @@ Simpan dokumen privat dan kredensial di luar direktori `public/`. Untuk pengguna
 | --- | --- | --- |
 | Sekarang | Impor [contoh paket](format-rag.md). Tanyakan `hari kirim`. | Jawaban merujuk `pengiriman.md`. Jika pemilik utama dihapus dari pemetaan, impor gagal dan koleksi lama tetap dapat dipakai. |
 | Sekarang | Buka buku Atlas dan tambah RAG dari dokumen. | Profil koleksi tersedia tanpa perubahan kode dan dapat dipilih dari Main Agent. |
+| Sekarang | Tambahkan layanan RAG HTTP lokal sebagai External RAG; coba retrieval lalu putuskan koneksi. | Profil external, ask tersedia, retrieve ditolak (422); penghapusan tidak mengubah layanan asal. |
 | Sekarang | Buka Tools lalu pilih Monitoring. Buka juga melalui kucing. | Keduanya membuka daftar domain lokal yang sama. |
 | Sekarang | Tanyakan cara menambahkan domain. | Jawaban merujuk bagian [Menambahkan domain ke monitoring](panduan.md#menambahkan-domain-ke-monitoring). |
 | Sekarang | Tanyakan isi catatan pribadi. | Jawaban membatasi diri pada dokumentasi penggunaan. |

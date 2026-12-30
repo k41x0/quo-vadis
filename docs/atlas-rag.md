@@ -2,10 +2,21 @@
 
 [← Panduan penggunaan](panduan.md) · [Integrasi tool](tools.md)
 
+## Kategori RAG: Atlas-managed RAG dan External RAG
+
+Atlas-managed RAG dikelola Atlas: Atlas Compass (satu-satunya RAG bawaan), Paket Atlas dan Impor cepat. Atlas menyimpan atau membaca sumber lokal dan menjalankan retrieval; pembuatan jawaban menggunakan petikan atau model lokal opsional. External RAG dikelola oleh layanan independen yang terhubung ke workspace Atlas. Pengetahuan, indeks dan proses jawabannya tetap milik layanan tersebut, tidak perlu mengikuti format Paket Atlas. Saat ini External RAG hanya mendukung layanan HTTP lokal yang mengembalikan jawaban dan label sumber, bukan koneksi remote atau retrieval terstruktur. Menghapus koneksi External RAG tidak menghapus data atau layanan asal.
+
+| Kategori | Jenis koleksi (`kind`) | Tanya jawab | Retrieval Atlas |
+| --- | --- | --- | --- |
+| Atlas-managed RAG (`atlas-managed`) | `builtin`, `package`, `documents` | Ya | Ya |
+| External RAG (`external`) | `service` | Ya, melalui layanan lokal | Tidak |
+
+`GET /api/rags` menampilkan `category` dan `capabilities` (boolean `ask` dan `retrieve`) untuk setiap profil, diturunkan dari `kind`, termasuk koleksi lama. Ini menjelaskan dukungan jalur API pada versi ini, bukan hasil pemeriksaan kesehatan layanan atau discovery kemampuan remote. Saat menambah melalui JSON, `category` boleh dihilangkan untuk kompatibilitas; jika dikirim, nilainya harus sesuai `kind`. ZIP langsung tetap merupakan Paket Atlas. Kategori tidak dapat diedit.
+
 ## Cara menambahkan dan mengintegrasikan RAG sendiri ke Atlas
 
 1. Buka [ruang Atlas](http://127.0.0.1:4141/#atlas) dan klik **+ Tambah RAG**.
-2. Pilih **Paket Atlas** untuk mengatur sendiri konsep, alias dan sumber utama. Pilih **Impor cepat** untuk dokumen sederhana atau **Layanan lokal** untuk API RAG sendiri.
+2. Pilih kategori **Atlas-managed RAG**, kemudian **Paket Atlas** untuk mengatur konsep, alias dan sumber utama atau **Impor cepat** untuk dokumen sederhana. Pilih **External RAG** untuk menyambungkan layanan HTTP lokal yang sudah berjalan.
 3. Unggah [ZIP sesuai aturan](format-rag.md) dan periksa profilnya. Untuk impor cepat atau layanan, isi nama koleksi, lalu pilih berkas atau masukkan alamat layanan. Klik **Simpan RAG**.
 4. Di profil yang terbuka, klik **Tanya** diikuti nama koleksi. Pastikan nama di kanan atas Main Agent sudah sesuai, lalu kirim pertanyaan.
 
@@ -38,7 +49,7 @@ PDF tidak didukung langsung oleh impor cepat versi saat ini. Konversikan dokumen
 
 ## Sambungkan layanan RAG lokal
 
-Untuk menambah layanan baru, pilih **Layanan lokal** dan isi alamat lengkap endpoint layananmu, misalnya `http://127.0.0.1:9000/ask`. Layanan harus berjalan di mesin server Quo Vadis. Gunakan HTTP, host `127.0.0.1` atau `localhost`, port 1024–65535 selain port Quo Vadis, dan jalur tanpa parameter. Alamat eksternal, kredensial di URL dan pengalihan tidak didukung. Endpoint RAG yang telah terdaftar tidak dapat diedit; buat koleksi layanan baru bila alamat berubah.
+Untuk menambah layanan baru, pilih **External RAG** dan isi alamat lengkap endpoint layananmu, misalnya `http://127.0.0.1:9000/ask`. Layanan harus berjalan di mesin server Quo Vadis. Gunakan HTTP, host `127.0.0.1` atau `localhost`, port 1024–65535 selain port Quo Vadis, dan jalur tanpa parameter. Alamat eksternal, kredensial di URL dan pengalihan tidak didukung. Endpoint RAG yang telah terdaftar tidak dapat diedit; buat koleksi layanan baru bila alamat berubah.
 
 ### Menghubungkan RAG melalui API eksternal
 
@@ -74,7 +85,7 @@ RAG terdaftar tidak dapat diedit di Quo Vadis, termasuk isi paket, dokumen, nama
 
 ### Cara hapus RAG
 
-**Hapus** meminta konfirmasi lalu menghapus koleksi dari penyimpanan Quo Vadis. Berkas asli dan proses layanan tetap ada. Atlas Compass tidak dapat diedit atau dihapus oleh pengguna lewat Atlas; perubahan dokumentasi bawaan adalah tanggung jawab pengembang proyek.
+**Hapus** meminta konfirmasi lalu menghapus koleksi dari penyimpanan Quo Vadis. Untuk External RAG, konfirmasi **Putuskan koneksi** hanya menghapus profil koneksi lokal, tanpa mengirim permintaan penghapusan ke layanan. Berkas asli dan proses layanan tetap ada. Atlas Compass tidak dapat diedit atau dihapus oleh pengguna lewat Atlas; perubahan dokumentasi bawaan adalah tanggung jawab pengembang proyek.
 
 ## API retrieval Atlas
 

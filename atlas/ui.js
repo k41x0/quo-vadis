@@ -2,7 +2,9 @@
 
 // The server owns the catalogue. The browser keeps only profiles and per-tab conversations.
 let ragList=[];
-const ragLabels={builtin:'Bawaan',package:'Paket Atlas',documents:'Dokumen',service:'Layanan lokal'};
+const ragLabels={builtin:'Bawaan',package:'Paket Atlas',documents:'Impor cepat',service:'Layanan lokal'};
+const categoryLabels={'atlas-managed':'Atlas-managed RAG','external':'External RAG'};
+const categoryOf=rag=>rag.category || (rag.kind==='service'?'external':'atlas-managed');
 const localHelp='Jalankan python3 serve.py lalu buka http://127.0.0.1:4141 untuk mengelola RAG lokal.';
 
 async function atlasRequest(path='',data) {
@@ -143,10 +145,12 @@ panels.collection=function showCollection(profile) {
     pages.querySelector('h2').textContent=rag.name;
     ask.textContent='Tanya '+rag.name+' →';
     if(rag.kind!=='builtin') {
-      pages.querySelector('.running-head').textContent='Atlas · '+ragLabels[rag.kind];
+      pages.querySelector('.running-head').textContent=categoryLabels[categoryOf(rag)]+' · '+ragLabels[rag.kind];
       const [description,info]=pages.querySelectorAll('.front p');
       description.textContent=rag.description || 'Koleksi pribadi di Atlas.';
-      info.textContent='Gunakan Main Agent untuk bertanya berdasarkan sumber koleksi ini.';
+      info.textContent=categoryOf(rag)==='external'
+        ? 'External RAG · pengetahuan dan jawaban dikelola oleh layanan sendiri; hanya mendukung tanya jawab.'
+        : 'Atlas-managed RAG · pencarian bukti dan jawaban diproses oleh Atlas.';
       pages.querySelector('h3').textContent='Sumber pengetahuan';
       const list=pages.querySelector('.guide-list');
       list.replaceChildren();
@@ -190,25 +194,30 @@ panels.rags=async function showRags() {
   }
   if(!list.isConnected)return;
   list.replaceChildren(element('p','Pilih satu sumber jawaban untuk Main Agent.'));
-  for(const rag of ragList) {
-    const card=element('article','','item rag-card');
-    const current=agent.current.id===rag.id;
-    card.dataset.id=rag.id;
-    if(current)card.classList.add('selected');
-    const label=ragLabels[rag.kind]+(current?' · Dipilih':'');
-    const profile=ragButton(rag.name,()=>openPanel('collection',rag),'rag-name');
-    profile.prepend(sprite('atlas'));
-    profile.title='Baca profil '+rag.name;
-    card.append(element('small',label),profile);
-    if(rag.description)card.append(element('p',rag.description));
-    card.append(element('small',rag.package?packageInfo(rag.package):rag.endpoint || rag.files.length+' dokumen'));
-    const actions=element('div','','row');
-    actions.append(ragButton('Tanya',()=>useRag(rag),'action'));
-    if(rag.kind!=='builtin') {
-      actions.append(ragButton('Hapus',()=>openPanel('ragDelete',rag),'outline danger'));
+  for(const [category, label] of Object.entries(categoryLabels)) {
+    const group=ragList.filter(rag=>categoryOf(rag)===category);
+    if(!group.length)continue;
+    list.append(element('h3',label,'rag-category'));
+    for(const rag of group) {
+      const card=element('article','','item rag-card');
+      const current=agent.current.id===rag.id;
+      card.dataset.id=rag.id;
+      if(current)card.classList.add('selected');
+      const label=ragLabels[rag.kind]+(current?' · Dipilih':'');
+      const profile=ragButton(rag.name,()=>openPanel('collection',rag),'rag-name');
+      profile.prepend(sprite('atlas'));
+      profile.title='Baca profil '+rag.name;
+      card.append(element('small',label),profile);
+      if(rag.description)card.append(element('p',rag.description));
+      card.append(element('small',rag.package?packageInfo(rag.package):rag.endpoint || rag.files.length+' dokumen'));
+      const actions=element('div','','row');
+      actions.append(ragButton('Tanya',()=>useRag(rag),'action'));
+      if(rag.kind!=='builtin') {
+        actions.append(ragButton('Hapus',()=>openPanel('ragDelete',rag),'outline danger'));
+      }
+      card.append(actions);
+      list.append(card);
     }
-    card.append(actions);
-    list.append(card);
   }
   list.append(ragButton('+ Tambah RAG',()=>openPanel('ragForm'),'outline add-rag'));
 };
@@ -229,11 +238,15 @@ panels.ragForm=function showRagForm() {
   if(!atlasServer)return content.append(element('p',localHelp));
   const form=element('form','','rag-form');
   form.innerHTML=`
-    <fieldset>
-      <legend>Sumber pengetahuan</legend>
-      <label><input type="radio" name="kind" value="package" checked>Paket Atlas</label>
-      <label><input type="radio" name="kind" value="documents">Impor cepat</label>
-      <label><input type="radio" name="kind" value="service">Layanan lokal</label>
+    <fieldset class="category">
+      <legend>Kategori RAG</legend>
+      <label><input type="radio" name="category" value="atlas-managed" checked>Atlas-managed RAG</label>
+      <label><input type="radio" name="category" value="external">External RAG</label>
+    </fieldset>
+    <fieldset class="managed-source">
+      <legend>Sumber yang dikelola Atlas</legend>
+      <label><input type="radio" name="managedKind" value="package" checked>Paket Atlas</label>
+      <label><input type="radio" name="managedKind" value="documents">Impor cepat</label>
     </fieldset>
     <div class="package">
       <div class="row"><strong>Paket Atlas v1</strong><a href="/api/rags/template.zip" download="atlas-toko.zip">Unduh contoh ZIP</a></div>
@@ -250,7 +263,7 @@ panels.ragForm=function showRagForm() {
     </label>
     <label class="service">Alamat layanan RAG
       <input name="endpoint" type="url" maxlength="240" placeholder="http://127.0.0.1:9000/ask" autocomplete="off">
-      <small>POST JSON ke 127.0.0.1 atau localhost. Layanan menerima query dan mengembalikan answer serta sources. Pertanyaan dikirim saat kamu memakai koleksi ini.</small>
+      <small>RAG dikelola oleh layanan sendiri. Saat ini hanya HTTP ke 127.0.0.1 atau localhost: layanan menerima query dan mengembalikan answer serta sources. API remote belum didukung.</small>
     </label>
     <p class="rag-error" role="alert"></p>
     <div class="row"><button type="button" class="outline" data-open="rags">Batal</button><button class="action" type="submit">Simpan RAG</button></div>`;
@@ -265,6 +278,8 @@ panels.ragForm=function showRagForm() {
   const submit=form.querySelector('[type=submit]'), error=form.querySelector('.rag-error');
   const preview=form.querySelector('.package-preview');
   const name=fields.namedItem('name');
+  const categoryFieldset=form.querySelector('.category'), managedFieldset=form.querySelector('.managed-source');
+  const selectedKind=()=>fields.category.value==='external'?'service':fields.managedKind.value;
   let archive='', attempt=0;
   zip.onchange=async()=>{
     const current=++attempt;
@@ -289,8 +304,9 @@ panels.ragForm=function showRagForm() {
     }
   };
   function showType() {
-    const kind=fields.kind.value;
+    const kind=selectedKind();
     const service=kind==='service', pack=kind==='package';
+    managedFieldset.hidden=managedFieldset.disabled=service;
     form.querySelector('.upload').hidden=kind!=='documents';
     form.querySelector('.service').hidden=!service;
     form.querySelector('.package').hidden=!pack;
@@ -309,17 +325,17 @@ panels.ragForm=function showRagForm() {
     error.textContent='';
     submit.disabled=pack && !archive;
   }
-  form.querySelector('fieldset').onchange=showType;
+  categoryFieldset.onchange=managedFieldset.onchange=showType;
   showType();
-  (fields.kind.value==='package'?zip:name).focus();
+  form.querySelector('[name=category]:checked').focus();
   form.onsubmit=async event=>{
     event.preventDefault();
     if(submit.disabled)return;
-    submit.disabled=form.querySelector('fieldset').disabled=zip.disabled=true;
+    const data={kind:selectedKind(),category:fields.category.value};
+    submit.disabled=categoryFieldset.disabled=managedFieldset.disabled=zip.disabled=true;
     submit.textContent='Menyimpan…';
     error.textContent='';
     try {
-      const data={kind:fields.kind.value};
       if(data.kind==='package')data.archive=archive;
       else {
         data.name=name.value;
@@ -336,16 +352,20 @@ panels.ragForm=function showRagForm() {
       error.textContent=err.message;
       error.scrollIntoView({block:'nearest'});
     } finally {
-      submit.disabled=form.querySelector('fieldset').disabled=false;
+      categoryFieldset.disabled=false;
+      managedFieldset.disabled=fields.category.value==='external';
+      zip.disabled=selectedKind()!=='package';
+      submit.disabled=selectedKind()==='package' && !archive;
       submit.textContent='Simpan RAG';
-      zip.disabled=fields.kind.value!=='package';
     }
   };
 };
 
 titles.ragDelete='Hapus RAG?';
 panels.ragDelete=function confirmRemoval(rag) {
-  const details=element('p','Hapus “'+rag.name+'” beserta salinan lokal dan percakapan di tab ini? Berkas asli dan layanan milikmu tetap ada.');
+  const details=element('p',categoryOf(rag)==='external'
+    ? 'Putuskan koneksi “'+rag.name+'” dan hapus percakapan di tab ini? Layanan serta pengetahuan aslinya tetap ada.'
+    : 'Hapus “'+rag.name+'” beserta salinan lokal dan percakapan di tab ini? Berkas asli tetap ada.');
   const error=element('p','','rag-error');
   error.setAttribute('role','alert');
   const actions=element('div','','row');
@@ -362,6 +382,7 @@ panels.ragDelete=function confirmRemoval(rag) {
       remove.disabled=false;
     }
   },'action danger');
+  if(categoryOf(rag)==='external')remove.textContent='Putuskan koneksi';
   actions.append(ragButton('Batal',()=>openPanel('rags')),remove);
   content.append(details,error,actions);
 };

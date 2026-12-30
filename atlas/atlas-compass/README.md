@@ -2,7 +2,7 @@
 
 ## Apa itu Atlas Compass?
 
-Atlas Compass adalah satu-satunya RAG bawaan Quo Vadis. Ia membantu pengguna memahami penggunaan dan kustomisasi Quo Vadis serta membantu AI dan pengembang memahami, mengembangkan dan memelihara sistem berdasarkan dokumentasi publik. Ia bukan sumber keputusan governance internal atau bukti kemampuan agent otonom. Buka Main Agent dan ajukan pertanyaan dalam bahasa Indonesia. Di buku Atlas, tombol **Tanya Atlas Compass** membuka percakapan yang sama.
+Atlas Compass adalah satu-satunya RAG bawaan Quo Vadis dan termasuk Atlas-managed RAG. Koleksi pengguna dapat dikelola Atlas atau dihubungkan sebagai External RAG; lihat [panduan kategori](../../docs/atlas-rag.md#kategori-rag-atlas-managed-rag-dan-external-rag). Ia membantu pengguna memahami penggunaan dan kustomisasi Quo Vadis serta membantu AI dan pengembang memahami, mengembangkan dan memelihara sistem berdasarkan dokumentasi publik. Ia bukan sumber keputusan governance internal atau bukti kemampuan agent otonom. Buka Main Agent dan ajukan pertanyaan dalam bahasa Indonesia. Di buku Atlas, tombol **Tanya Atlas Compass** membuka percakapan yang sama.
 
 ## Lokasi sumber pengetahuan RAG Atlas Compass
 

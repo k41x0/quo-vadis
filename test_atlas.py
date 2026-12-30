@@ -50,6 +50,37 @@ class AtlasCatalogue(unittest.TestCase):
         self.assertTrue(response.startswith(f"HTTP/1.0 {status} ".encode()), response[:280])
         return json.loads(response.split(b"\r\n\r\n", 1)[1])
 
+    @patch("atlas.HTTPConnection")
+    def test_rag_categories_are_derived_and_preserve_collection_boundaries(self, connection):
+        self.assertEqual(self.builtin["category"], "atlas-managed")
+        self.assertEqual(self.builtin["capabilities"], {"ask": True, "retrieve": True})
+        package_data = {"kind": "package", "archive": b64encode(atlas.package.example_zip()).decode()}
+        self.assertEqual(self.api("/inspect", package_data)["category"], "atlas-managed")
+        for invalid in (dict(self.docs, category="external"),
+                        dict(self.service, category="atlas-managed"),
+                        dict(package_data, category="external"),
+                        dict(self.docs, category=None),
+                        dict(self.service, category="remote"),
+                        dict(self.service, kind=[])):
+            self.api("/save", invalid, 400)
+        self.assertFalse(atlas.DATABASE.exists())
+        docs = self.api("/save", self.docs)["id"]  # Legacy client: no category.
+        package_id = self.api("/save", dict(package_data, category="atlas-managed"))["id"]
+        external = self.api("/save", dict(self.service, category="external"))["id"]
+        profiles = {item["id"]: item for item in self.api()["items"]}
+        for ident in (docs, package_id):
+            self.assertEqual(profiles[ident]["category"], "atlas-managed")
+            self.assertEqual(profiles[ident]["capabilities"], {"ask": True, "retrieve": True})
+        self.assertEqual(profiles[external]["category"], "external")
+        self.assertEqual(profiles[external]["capabilities"], {"ask": True, "retrieve": False})
+        self.assertEqual(profiles[external]["files"], [])
+        self.assertNotIn("package", profiles[external])
+        self.api("/retrieve", {"id": external, "query": "stok"}, 422)
+        self.api("/save", dict(self.service, id=external, category="atlas-managed"), 403)
+        self.api("/delete", {"id": external})
+        connection.assert_not_called()
+        self.assertEqual({item["id"] for item in self.api()["items"]}, {self.builtin["id"], docs, package_id})
+
     def test_import_reopen_and_isolation(self):
         self.assertEqual(self.api()["items"], [self.builtin])
         saved = self.api("/save", self.docs)
@@ -299,6 +330,9 @@ class AtlasCatalogue(unittest.TestCase):
         with atlas.database() as db:
             db.execute("DROP TABLE packages")
             db.execute("UPDATE collections SET documents=?", (json.dumps(originals),))
+        profile = next(item for item in self.api()["items"] if item["id"] == ident)
+        self.assertEqual(profile["category"], "atlas-managed")
+        self.assertEqual(profile["capabilities"], {"ask": True, "retrieve": True})
         question = {"id": ident, "query": "Produksi Zolara"}
         self.assertIn("715", self.api("/ask", question)["answer"])
         self.api("/save", {"id": ident, "kind": "documents", "name": "Baru"}, 403)
