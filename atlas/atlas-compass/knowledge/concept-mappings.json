@@ -110,6 +110,16 @@
       "concept_id": "RAG-Evaluation",
       "target_id": "compass",
       "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Model-AI",
+      "target_id": "ai-models",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Login-AI",
+      "target_id": "ai-models",
+      "role": "canonical-owner"
     }
   ]
 }

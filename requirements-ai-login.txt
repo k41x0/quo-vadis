@@ -1,0 +1,2 @@
+# Optional: signed OIDC ID-token verification for Sign in with ChatGPT.
+PyJWT[crypto]>=2.10,<3

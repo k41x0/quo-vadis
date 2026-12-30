@@ -2,11 +2,11 @@
 
 ## Arsitektur Quo Vadis
 
-Antarmuka HTML, CSS dan JavaScript menangani navigasi, panel dan pengelolaan koleksi. Server Python `serve.py` menyajikan aset dan menerima permintaan. [Katalog Atlas](../atlas/__init__.py) memilih koleksi. [Validator](../atlas/package.py) memeriksa paket. [Mesin pencarian](../atlas/retrieval.py) mencari bukti dalam panduan atau dokumen impor. External RAG dapat menyediakan bukti atau jawaban dari koleksinya sendiri melalui lapisan connector.
+Antarmuka HTML, CSS dan JavaScript menangani navigasi, panel dan pengelolaan koleksi. Server Python `serve.py` menyajikan aset dan menerima permintaan. [Katalog Atlas](../atlas/__init__.py) memilih koleksi. [Validator](../atlas/package.py) memeriksa paket. [Mesin pencarian](../atlas/retrieval.py) mencari bukti dalam panduan atau dokumen impor. External RAG dapat menyediakan bukti atau jawaban dari koleksinya sendiri melalui lapisan connector. [Model Gateway](ai-models.md) terpisah dari Atlas: registry akun dan model discovery untuk inferensi teks satu prompt; login resmi bersifat opsional dan belum menjadi runtime agent.
 
 ## Stack teknologi lokal
 
-Antarmuka memakai HTML, CSS, JavaScript dan Canvas untuk ikon. Backend memakai Python 3.9 atau lebih baru dengan pustaka standar. Indeks pencarian berada di memori. SQLite menyimpan koleksi tambahan di `.quo-vadis/atlas.sqlite3`.
+Antarmuka memakai HTML, CSS, JavaScript dan Canvas untuk ikon. Backend memakai Python 3.9 atau lebih baru dengan pustaka standar untuk operasi lokal; login ChatGPT memerlukan dependensi opsional verifikasi JWT kriptografis. Indeks pencarian berada di memori. SQLite menyimpan koleksi tambahan di `.quo-vadis/atlas.sqlite3`.
 
 ## Frontend dan penyimpanan browser
 

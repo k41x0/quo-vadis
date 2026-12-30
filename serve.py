@@ -4,13 +4,15 @@ import json
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryFile
+from urllib.parse import urlsplit
 
 import atlas
+import ai
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
 ASSETS = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
-          "/rooms.js": "rooms.js", "/rooms.css": "rooms.css",
+          "/ai.js": "ai.js", "/rooms.js": "rooms.js", "/rooms.css": "rooms.css",
           "/bookshelf.png": "bookshelf.png", "/atlas-cover.png": "atlas-cover.png",
           "/bookshelf-mobile.png": "bookshelf-mobile.png",
           "/computer.png": "computer.png", "/agent.png": "agent.png",
@@ -19,6 +21,7 @@ MODULE_ASSETS = {"/atlas/ui.js": ROOT / "atlas/ui.js", "/tools/desktop.js": ROOT
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
         ".svg": "image/svg+xml", ".png": "image/png"}
 IMPORT_ROUTES = {"/api/rags/inspect", "/api/rags/save"}
+AI_ROUTES = {"/api/ai/"+name for name in ("save","update","delete","refresh","chat","login","disconnect","model")}
 RAG_ROUTES = IMPORT_ROUTES | {"/api/rags/delete", "/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"}
 
 
@@ -27,11 +30,19 @@ class LocalUI(BaseHTTPRequestHandler):
         port = self.server.server_port
         return self.headers.get("Host") in {f"127.0.0.1:{port}", f"localhost:{port}"}
 
+    def log_request(self, code="-", size="-"):
+        # OAuth callback query contains a short-lived authorization code; never log it.
+        if getattr(self, "path", "").split("?")[0] == "/auth/callback":
+            self.log_message("OAuth callback %s", str(code))
+            return
+        super().log_request(code, size)
+
     def reply(self, code, data, mime):
         self.send_response(code)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Content-Security-Policy",
@@ -46,6 +57,21 @@ class LocalUI(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
+        if self.path == "/api/ai":
+            try:
+                return self.json_reply(ai.catalogue())
+            except (ai.AIError, OSError, ValueError, TypeError, KeyError):
+                return self.json_reply({"error": "Penyimpanan AI tidak tersedia."}, 503)
+        if self.path.split("?")[0] == "/auth/callback":
+            if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
+                return self.send_error(403)
+            try:
+                ai.oauth.callback(urlsplit(self.path).query, self.server.server_port)
+                status, msg = 200, "Akun ChatGPT tersambung. Pilih model dari katalog AI."
+            except (ai.AIError, OSError, ValueError, TypeError, KeyError):
+                status, msg = 400, "Login tidak selesai. Periksa izin penggunaan paket atau coba sambungkan kembali."
+            return self.reply(status, ('<!doctype html><meta charset="utf-8"><title>Quo Vadis</title><h1>'+msg+
+                              '</h1><p><a href="/#main-agent">Kembali ke Quo Vadis</a></p>').encode(), "text/html; charset=utf-8")
         if self.path in {"/api/rags/format.md", "/api/rags/connectors.md"}:
             try:
                 guide = atlas.retrieval.read_source("docs/external-rag.md" if self.path.endswith("connectors.md") else "docs/format-rag.md")
@@ -72,7 +98,7 @@ class LocalUI(BaseHTTPRequestHandler):
         self.reply(200, path.read_bytes(), MIME[path.suffix])
 
     def do_POST(self):
-        if self.path not in RAG_ROUTES:
+        if self.path not in RAG_ROUTES | AI_ROUTES:
             return self.send_error(404)
         if not self.allowed() or self.headers.get("Origin") != "http://" + self.headers["Host"]:
             return self.send_error(403)
@@ -82,7 +108,7 @@ class LocalUI(BaseHTTPRequestHandler):
             return self.send_error(415)
         try:
             size = int(self.headers.get("Content-Length", 0))
-            request_limit = 16384 if self.path in {"/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"} else 4096
+            request_limit = 16384 if self.path in AI_ROUTES or self.path in {"/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"} else 4096
             if size <= 0 or (not importing and size > request_limit):
                 return self.json_reply({"error": "Periksa ukuran permintaan."}, 400)
             if mime == "application/zip":
@@ -108,7 +134,18 @@ class LocalUI(BaseHTTPRequestHandler):
             return self.json_reply({"error": "Format data tidak valid."}, 400)
         except OSError:
             return self.json_reply({"error": "Periksa ruang penyimpanan sementara."}, 503)
+        if self.path in AI_ROUTES:
+            return self.handle_ai(data)
         self.handle_rag(data)
+
+    def handle_ai(self, data):
+        try:
+            result=ai.operation(self.path.rsplit("/",1)[-1], data, self.server.server_port)
+        except ai.AIError as error:
+            return self.json_reply({"error":str(error)},error.status)
+        except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError,RecursionError):
+            return self.json_reply({"error":"Konfigurasi atau respons layanan AI tidak valid."},502)
+        self.json_reply(result)
 
     def handle_rag(self, data):
         try:

@@ -17,7 +17,7 @@ Fungsi `switchRoom` menutup dialog, mengaktifkan satu ruang, menonaktifkan inter
 
 ## Alur kerja Main Agent
 
-Fungsi `run` di [app.js](../public/app.js) memeriksa perintah seperti `panduan` dan `catatan` terlebih dahulu. Perintah yang cocok langsung membuka panel atau berpindah ruang. Teks lain menjadi pertanyaan untuk koleksi aktif yang secara bawaan adalah Atlas Compass. Respons ditampilkan sebagai teks dan tidak dijalankan sebagai perintah. Area percakapan dibuat sekali sehingga pengguna bisa pindah ruang saat menunggu jawaban.
+Fungsi `run` di [app.js](../public/app.js) memeriksa perintah seperti `panduan` dan `catatan` terlebih dahulu. Perintah yang cocok langsung membuka panel atau berpindah ruang. Teks lain menjadi pertanyaan untuk sumber aktif; Atlas Compass adalah RAG bawaan. Jika pengguna memilih Model AI, prompt dikirim ke akun/model terpilih, tanpa riwayat, RAG atau tool; lihat [integrasi model AI](ai-models.md). Respons ditampilkan sebagai teks dan tidak dijalankan sebagai perintah. Area percakapan dibuat sekali sehingga pengguna bisa pindah ruang saat menunggu jawaban.
 
 ## Alur kerja dan pertanyaan Atlas Compass
 

@@ -117,5 +117,17 @@
     "query": "baseline pengujian RAG",
     "path": "atlas/atlas-compass/README.md",
     "contains": "Atlas Compass adalah baseline pengujian"
+  },
+  {
+    "id": "model-picker",
+    "query": "Model picker",
+    "path": "docs/ai-models.md",
+    "contains": "Tidak ada kolom model ID manual"
+  },
+  {
+    "id": "ai-login",
+    "query": "Login ChatGPT",
+    "path": "docs/ai-models.md",
+    "contains": "dependensi opsional verifikasi token"
   }
 ]

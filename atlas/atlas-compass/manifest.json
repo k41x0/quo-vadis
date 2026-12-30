@@ -5,7 +5,7 @@
   "description": "Panduan publik penggunaan, kustomisasi, arsitektur dan pemeliharaan Quo Vadis.",
   "provenance": {
     "source": "Quo Vadis",
-    "revision": "docs-2026-12-31.5"
+    "revision": "docs-2026-12-31.6"
   },
   "resources": [
     {
@@ -47,6 +47,11 @@
       "resource_id": "external-rag",
       "path": "docs/external-rag.md",
       "title": "Kontrak External RAG"
+    },
+    {
+      "resource_id": "ai-models",
+      "path": "docs/ai-models.md",
+      "title": "Integrasi model AI"
     }
   ]
 }

@@ -217,6 +217,28 @@
       ],
       "scope": "Compass untuk perilaku; koleksi tambahan untuk konektivitas",
       "canonical_owner": "compass"
+    },
+    {
+      "concept_id": "Model-AI",
+      "label": "Kelola akun dan pilih model AI",
+      "aliases": [
+        "integrasi model AI",
+        "model AI",
+        "model picker"
+      ],
+      "scope": "Registrasi, model discovery dan pemilihan akun",
+      "canonical_owner": "ai-models"
+    },
+    {
+      "concept_id": "Login-AI",
+      "label": "Login resmi ke provider AI",
+      "aliases": [
+        "login ChatGPT",
+        "login AI",
+        "OAuth AI"
+      ],
+      "scope": "Sign-in lokal dan batas autentikasi resmi",
+      "canonical_owner": "ai-models"
     }
   ]
 }

@@ -98,7 +98,7 @@ function sprite(name,canvas=document.createElement('canvas')) {
 sprite('face',$('#face'));
 const apps = {agent:'Main Agent', library:'Atlas', computer:'Tools', notes:'Catatan', activity:'Aktivitas'};
 const roomIcons = {agent:'agent',library:'atlas',computer:'tools'};
-const titles = {...apps, collection:'Atlas',rags:'Koleksi Atlas',ragForm:'Tambah RAG', monitor:'Monitoring domain', settings:'Pengaturan', space:'K41 HQ', keys:'Pintasan keyboard'};
+const titles = {...apps, collection:'Atlas',rags:'Koleksi Atlas',ragForm:'Tambah RAG', monitor:'Monitoring domain', settings:'Pengaturan', models:'Model AI', space:'K41 HQ', keys:'Pintasan keyboard'};
 const dock = $('#dock');
 for (const [id,name] of Object.entries(apps)) {
   if (id === 'notes') dock.insertAdjacentHTML('beforeend','<span class="sep"></span>');
@@ -240,7 +240,7 @@ function element(tag,text,cls) {
 }
 
 const modeLabels={
-  extract:'Petikan sumber', service:'Jawaban External RAG', model:'Model lokal',
+  extract:'Petikan sumber', service:'Jawaban External RAG', model:'Model lokal', ai:'Model AI · tanpa RAG',
   fallback:'Model tidak tersedia atau jawaban tidak valid · Petikan sumber',
   ambiguous:'Pilih konsep', insufficient:'Bukti belum cukup'
 };
@@ -249,6 +249,7 @@ function renderMessage({text,cls='reply',result}) {
   const bubble=element('div','',cls);
   if(result) {
     bubble.append(element('small',modeLabels[result.mode],'answer-mode'));
+    if(result.mode==='ai')bubble.append(element('small',result.account+' · '+result.model,'answer-mode'));
     if(result.effective_query)bubble.append(element('small','Konteks pertanyaan: '+result.effective_query,'answer-mode'));
     if(result.metrics?.generation_attempted && result.metrics.model_usage) {
       const {prompt_tokens,completion_tokens}=result.metrics.model_usage;
@@ -305,8 +306,10 @@ function showAgent() {
       room.classList.toggle('started',next.log.childElementCount>0);
       resizePrompt();
     }
-    $('.compass-link span').textContent=rag.name;
-    $('.compass-link').title='Pilih sumber jawaban · '+rag.name;
+    $('.compass-link span').textContent=rag.kind==='ai'?'Atlas / RAG':rag.name;
+    $('.compass-link').title='Pilih sumber RAG';
+    $('.ai-link span').textContent=rag.kind==='ai'?rag.name:'Model AI';
+    $('.ai-link').title=rag.kind==='ai'?rag.description:'Pilih dan kelola model AI';
     const builtin=rag.kind==='builtin';
     suggestions.hidden=!builtin;
     $('.agent-start h3').textContent=builtin?'Mau mulai dari mana?':rag.name;
@@ -367,6 +370,10 @@ function showAgent() {
     updateControls();
     const pending=message('Mencari jawaban…','reply');
     try {
+      if(session.rag.kind==='ai') {
+        const result=await aiRequest('/chat',{id:session.rag.accountId,revision:session.rag.revision,model:session.rag.modelKey,query});
+        pending.remove();message(result.answer,'reply',result,session);return;
+      }
       if(!session.rag.id)await refreshRags();
       if(!session.rag.id)throw new Error('Pilih atau tambahkan RAG di rak Atlas.');
       const request={id:session.rag.id,revision:session.rag.revision,query};
@@ -394,6 +401,7 @@ function showAgent() {
     const cmd=raw.replace(/^\/?(?:buka\s+)?/i,'');
     if(/^(?:panduan|bantuan)$/i.test(cmd)) return openPanel('collection');
     if(/^koleksi$/i.test(cmd)) return openPanel('rags');
+    if(/^(?:model ai|kelola model)$/i.test(cmd)) return openPanel('models');
     if(/^atlas$/i.test(cmd)) return switchRoom('library');
     if(/^tools$/i.test(cmd)) return switchRoom('computer');
     if(/^kantor$/i.test(cmd)) return switchRoom('office');
@@ -429,6 +437,13 @@ function showAgent() {
     setDefault(rag) {
       first.rag=rag || {name:'Pilih RAG',description:'Buka rak Atlas untuk memilih atau menambahkan koleksi.'};
       if(active===first)select(first.rag);
+    },
+    forgetAccount(accountId) {
+      // Invalidate selection without re-routing subsequent prompts to another source.
+      // Keep the stale profile selected until the user explicitly chooses again.
+      for(const [id,session] of sessions) {
+        if(session.rag.accountId===accountId && session!==active)sessions.delete(id);
+      }
     },
     forget(id) {
       if(active.rag.id===id)select(first.rag);
