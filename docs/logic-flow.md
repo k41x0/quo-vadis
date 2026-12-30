@@ -1,0 +1,35 @@
+# Alur kerja Quo Vadis
+
+## Logic flow dan alur kerja Quo Vadis
+
+1. Pengguna memilih objek kantor, tombol di dock, atau pintasan keyboard.
+2. Browser mengarahkan pilihan ruangan ke `switchRoom` dan pilihan panel ke `openPanel`. Pilihan dari Main Agent memakai panel yang sama.
+3. Perintah lokal dijalankan di browser. Pertanyaan dikirim ke server Python bersama ID koleksi aktif.
+4. Server mengambil jawaban dari koleksi terpilih. Main Agent menampilkan jawaban dan sumber dalam percakapan koleksi tersebut.
+
+## Navigasi kantor, buku Atlas dan Tools
+
+[app.js](../public/app.js) membentuk dock dan memasang pintasan. Saat pengguna memilih rak, monitor atau karakter tengah, [rooms.js](../public/rooms.js) memperbesar area tujuan lalu menampilkan Atlas, Tools atau Main Agent. Tombol **Tanya Atlas Compass** menutup buku dan berpindah ke ruang Main Agent. Tekan Esc untuk menutup panel, lalu Esc lagi untuk kembali ke kantor.
+
+## Alur perpindahan ruang dan riwayat browser
+
+Fungsi `switchRoom` menutup dialog, mengaktifkan satu ruang, menonaktifkan interaksi di ruang lain dan memperbarui judul. Navigasi lewat tombol menambahkan fragmen ruang ke riwayat browser. Saat halaman dibuka atau fragmen berubah, `restoreRoom` membaca alamat dan memilih ruang tanpa menambah riwayat. Alamat kosong atau tidak dikenal membuka Kantor.
+
+## Alur kerja Main Agent
+
+Fungsi `run` di [app.js](../public/app.js) memeriksa perintah seperti `panduan` dan `catatan` terlebih dahulu. Perintah yang cocok langsung membuka panel atau berpindah ruang. Teks lain menjadi pertanyaan untuk koleksi aktif yang secara bawaan adalah Atlas Compass. Respons ditampilkan sebagai teks dan tidak dijalankan sebagai perintah. Area percakapan dibuat sekali sehingga pengguna bisa pindah ruang saat menunggu jawaban.
+
+## Alur kerja dan pertanyaan Atlas Compass
+
+1. Main Agent mengirim satu pertanyaan dan ID Atlas Compass melalui `POST /api/rags/ask`. Server memeriksa alamat host, asal permintaan, tipe data dan panjang pertanyaan.
+2. [Mesin pencarian](../atlas/retrieval.py) membaca sumber dari [manifest Compass](../atlas/atlas-compass/manifest.json). Ia mencocokkan konsep lalu mencari hingga tiga petikan berdasarkan judul dan isi.
+3. Tanpa bukti yang cukup, proses berhenti. Jika model lokal diaktifkan, model menerima pertanyaan dan bagian terpilih. Tanpa model, pengguna mendapat petikan panduan.
+4. Server mengembalikan jawaban, mode dan rujukan. Buka rujukan untuk melihat berkas, bagian, rentang baris dan teks sumber.
+
+## Alur kerja monitoring dan catatan
+
+Kucing dan tombol Monitoring membuka fungsi `showMonitor` yang sama. Saat pengguna menambah domain, browser memeriksa nama host dan menolak duplikat. Perubahan status memperbarui daftar, indikator kucing dan riwayat aktivitas. Catatan disimpan saat pengguna mengetik. Data ini tetap di penyimpanan browser dan tidak masuk ke indeks Atlas Compass.
+
+## Alur integrasi RAG dan tool pengguna
+
+Untuk [RAG sendiri](atlas-rag.md), buka **Atlas → + Tambah RAG**. Unggah [paket ZIP](format-rag.md), gunakan impor cepat atau masukkan alamat layanan lokal. Pilih koleksi di Main Agent sebelum mengirim pertanyaan. Server hanya memproses sumber pada koleksi itu. Untuk [tool sendiri](tools.md), arahkan ikon dan perintah ke satu panel. Operasi yang memerlukan kredensial dilakukan oleh server.

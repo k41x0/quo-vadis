@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "concepts": [
+    {
+      "concept_id": "Kantor",
+      "label": "Quo Vadis",
+      "aliases": [
+        "kantor"
+      ],
+      "scope": "Navigasi dan penggunaan",
+      "canonical_owner": "panduan"
+    },
+    {
+      "concept_id": "Arsitektur",
+      "label": "Arsitektur Quo Vadis",
+      "aliases": [
+        "arsitektur"
+      ],
+      "scope": "Komponen sistem",
+      "canonical_owner": "arsitektur"
+    },
+    {
+      "concept_id": "Alur",
+      "label": "Logic flow",
+      "aliases": [
+        "alur kerja"
+      ],
+      "scope": "Urutan kerja aplikasi",
+      "canonical_owner": "alur"
+    },
+    {
+      "concept_id": "Integrasi-RAG",
+      "label": "Integrasi RAG",
+      "aliases": [
+        "tambah RAG"
+      ],
+      "scope": "Pemasangan koleksi pribadi",
+      "canonical_owner": "integrasi-rag"
+    },
+    {
+      "concept_id": "Paket",
+      "label": "Format paket Atlas",
+      "aliases": [
+        "format RAG",
+        "struktur paket RAG"
+      ],
+      "scope": "Kontrak impor dan validasi",
+      "canonical_owner": "paket"
+    },
+    {
+      "concept_id": "Integrasi-tool",
+      "label": "Integrasi tool",
+      "aliases": [
+        "integrasi tools"
+      ],
+      "scope": "Pemasangan aplikasi di desktop",
+      "canonical_owner": "integrasi-tool"
+    },
+    {
+      "concept_id": "Compass",
+      "label": "Atlas Compass",
+      "aliases": [],
+      "scope": "Panduan bawaan",
+      "canonical_owner": "compass"
+    }
+  ]
+}

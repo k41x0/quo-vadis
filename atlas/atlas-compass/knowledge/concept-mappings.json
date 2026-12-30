@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "mappings": [
+    {
+      "concept_id": "Kantor",
+      "target_id": "panduan",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Arsitektur",
+      "target_id": "arsitektur",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Alur",
+      "target_id": "alur",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Integrasi-RAG",
+      "target_id": "integrasi-rag",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Paket",
+      "target_id": "paket",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Integrasi-tool",
+      "target_id": "integrasi-tool",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Compass",
+      "target_id": "compass",
+      "role": "canonical-owner"
+    }
+  ]
+}

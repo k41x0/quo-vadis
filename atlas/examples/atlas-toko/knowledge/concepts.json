@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "concepts": [
+    {
+      "concept_id": "GC-001",
+      "label": "Jadwal pengiriman",
+      "aliases": [
+        "hari kirim",
+        "waktu ekspedisi"
+      ],
+      "scope": "Pengiriman pesanan reguler",
+      "canonical_owner": "pengiriman"
+    }
+  ]
+}

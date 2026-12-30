@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "id": "atlas-compass",
+  "name": "Atlas Compass",
+  "description": "Panduan Quo Vadis, arsitektur, alur kerja, serta integrasi RAG dan tool.",
+  "provenance": {
+    "source": "Quo Vadis",
+    "revision": "workspace"
+  },
+  "resources": [
+    {
+      "resource_id": "panduan",
+      "path": "docs/panduan.md",
+      "title": "Panduan penggunaan"
+    },
+    {
+      "resource_id": "arsitektur",
+      "path": "docs/architecture.md",
+      "title": "Arsitektur Quo Vadis"
+    },
+    {
+      "resource_id": "alur",
+      "path": "docs/logic-flow.md",
+      "title": "Alur kerja"
+    },
+    {
+      "resource_id": "integrasi-rag",
+      "path": "docs/atlas-rag.md",
+      "title": "Integrasi RAG"
+    },
+    {
+      "resource_id": "paket",
+      "path": "docs/format-rag.md",
+      "title": "Format paket Atlas"
+    },
+    {
+      "resource_id": "integrasi-tool",
+      "path": "docs/tools.md",
+      "title": "Integrasi tool"
+    },
+    {
+      "resource_id": "compass",
+      "path": "atlas/atlas-compass/README.md",
+      "title": "Atlas Compass"
+    }
+  ]
+}

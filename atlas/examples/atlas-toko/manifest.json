@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "id": "atlas-toko",
+  "name": "Panduan Toko",
+  "description": "Jadwal pengiriman pesanan toko.",
+  "provenance": {
+    "source": "Buku operasional toko",
+    "revision": "2026-12-01"
+  },
+  "resources": [
+    {
+      "resource_id": "pengiriman",
+      "path": "resources/pengiriman.md",
+      "title": "Ekspedisi toko"
+    }
+  ]
+}

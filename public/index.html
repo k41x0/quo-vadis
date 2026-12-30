@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#141022">
+  <title>Quo Vadis · K41 HQ</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="rooms.css">
+  <script defer src="app.js"></script>
+  <script defer src="rooms.js"></script>
+  <script defer src="../tools/desktop.js"></script>
+  <script defer src="../atlas/ui.js"></script>
+</head>
+<body>
+  <header>
+    <h1><img src="icon.svg" alt=""><canvas id="wordmark" aria-label="Quo Vadis">Quo Vadis</canvas></h1>
+    <span class="sep optional"></span>
+    <button id="space" class="plain" data-open="space" aria-label="K41 HQ, pilih ruang"><span>K41 HQ</span> <i data-icon="down"></i></button>
+    <div class="grow"></div>
+    <span id="local"><b></b>Lokal</span>
+    <time id="clock"></time>
+    <span class="sep"></span>
+    <button id="sound" class="plain" aria-label="Suara"></button>
+    <button class="plain" data-open="settings" aria-label="Pengaturan" title="Pengaturan"><i data-icon="gear"></i></button>
+    <button class="avatar" data-open="space" aria-label="Profil lokal" title="K41 HQ"><canvas id="face" width="16" height="16"></canvas></button>
+  </header>
+  <main aria-label="Kantor virtual K41" data-room-id="office">
+    <section id="viewport" aria-label="Kantor">
+      <div id="scene">
+        <img id="office" src="office.png" alt="Kantor pixel art dengan tiga meja kerja di depan jendela kota saat senja" fetchpriority="high" draggable="false">
+        <div class="lights" aria-hidden="true"></div>
+        <button class="station mint" data-room="library" aria-label="Buka perpustakaan Atlas"><span>Atlas</span></button>
+        <button class="station lilac" data-room="agent" aria-label="Buka ruang Main Agent"><span>Main Agent</span></button>
+        <button class="station peach" data-room="computer" aria-label="Buka monitor Tools"><span>Tools</span></button>
+        <button id="cat" data-open="monitor" aria-label="Monitoring domain" title="Monitoring domain"></button>
+      </div>
+    </section>
+    <section id="library" class="room" aria-label="Perpustakaan Atlas" inert>
+      <svg class="shelf-filter" aria-hidden="true">
+        <defs>
+          <!-- Isolate the teal leather so the gilt stays gold on every cover. -->
+          <filter id="leather" color-interpolation-filters="sRGB">
+            <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -6 0 6 1 -1"/>
+          </filter>
+        </defs>
+      </svg>
+      <div class="shelves">
+        <button class="shelf-arrow previous" aria-label="Geser rak ke kiri" hidden><i data-icon="down"></i></button>
+        <div id="volumes" role="group" aria-label="Buku koleksi Atlas">
+          <button class="volume book-shadow" data-open="ragForm" aria-label="Tambah RAG" title="Tambah RAG" aria-haspopup="dialog">
+            <span aria-hidden="true">+</span>
+          </button>
+        </div>
+        <button class="shelf-arrow next" aria-label="Geser rak ke kanan" hidden><i data-icon="down"></i></button>
+      </div>
+    </section>
+    <section id="computer" class="room" aria-label="Monitor Tools" inert>
+      <div class="desktop">
+        <div class="system-bar"><img alt="" src="icon.svg">K41 OS<span class="grow"></span><span>Tools</span></div>
+        <div id="programs"></div>
+      </div>
+    </section>
+    <section id="agent" class="room" aria-labelledby="agent-title" inert>
+      <div class="conversation">
+        <div class="agent-bar">
+          <h2 id="agent-title">Main Agent</h2>
+          <button class="compass-link" data-open="rags" aria-haspopup="dialog" title="Pilih sumber jawaban"><span>Atlas Compass</span><i data-icon="down"></i></button>
+        </div>
+        <div class="agent-start">
+          <h3>Mau mulai dari mana?</h3>
+          <p>Tanya tentang Quo Vadis atau ketik perintah seperti <em>catatan</em>.</p>
+        </div>
+        <div class="log" role="log" aria-label="Percakapan Main Agent" aria-live="polite"></div>
+        <div class="chips" aria-label="Saran pertanyaan"></div>
+        <form id="prompt-form">
+          <div class="composer">
+            <textarea id="prompt" rows="1" maxlength="500" required aria-label="Pertanyaan atau perintah" placeholder="Tulis pertanyaan atau perintah…"></textarea>
+            <button class="action" type="submit" title="Kirim (Enter)" aria-label="Kirim" disabled>
+              <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>
+            </button>
+          </div>
+          <div class="prompt-meta"><span>Enter untuk kirim · Shift + Enter untuk baris baru</span><span id="prompt-count">0 / 500</span></div>
+        </form>
+      </div>
+    </section>
+    <button class="glass" id="back" data-room="office" title="Kembali ke kantor (Esc)" hidden>
+      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>
+      Kantor
+    </button>
+    <nav id="dock" aria-label="Aplikasi"></nav>
+    <button class="glass" id="help" data-open="keys" title="Pintasan keyboard (?)" aria-label="Pintasan keyboard"><i data-icon="keyboard"></i></button>
+    <div class="glass" id="zoom">
+      <button data-zoom="-1" aria-label="Perkecil" title="Perkecil"><i data-icon="minus"></i></button>
+      <button data-zoom="0" title="Atur ulang tampilan" aria-label="Atur ulang tampilan">100%</button>
+      <button data-zoom="1" aria-label="Perbesar" title="Perbesar"><i data-icon="plus"></i></button>
+      <span class="sep"></span>
+      <button id="fullscreen" aria-label="Layar penuh" title="Layar penuh (F)"><i data-icon="expand"></i></button>
+    </div>
+  </main>
+  <dialog aria-labelledby="title">
+    <div class="heading"><h2 id="title"></h2><button class="plain" id="close" title="Tutup (Esc)" aria-label="Tutup"><i data-icon="close"></i></button></div>
+    <div id="content"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+  <template id="atlas-pages">
+    <article class="leaf front">
+      <div class="running-head">Atlas · Panduan</div>
+      <svg class="emblem" aria-hidden="true" viewBox="0 0 128 90" fill="none">
+        <g stroke="#b07a32" stroke-width="1.5">
+          <circle cx="64" cy="43" r="32"/>
+          <circle cx="64" cy="43" r="27" stroke-dasharray="1 3"/>
+          <path d="M5 43H123M64 2V84M39 18L89 68M89 18L39 68"/>
+        </g>
+        <path fill="#125550" d="M64 4L71 36L103 43L71 50L64 82L57 50L25 43L57 36Z"/>
+        <path fill="#d59946" d="M64 4L64 43L57 36ZM64 43L103 43L71 36ZM64 43L64 82L71 50ZM64 43L25 43L57 50Z"/>
+        <circle cx="64" cy="43" r="5" fill="#ffebb7" stroke="#815d2f" stroke-width="2"/>
+        <path fill="#b37a30" d="M19 17l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM109 53l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+      </svg>
+      <h2>Atlas Compass</h2>
+      <p>Di kantor Quo Vadis, pilih karakter atau gunakan menu di bawah layar untuk berpindah ruang. Klik kucing untuk memantau domain.</p>
+      <p>Butuh petunjuk? Atlas Compass menjawab pertanyaan di Main Agent berdasarkan dokumentasi Quo Vadis. Buka rujukan di bawah jawaban untuk membaca sumbernya.</p>
+      <button class="manage-rags" data-open="rags">Kelola RAG</button>
+      <footer>1</footer>
+    </article>
+    <article class="leaf details">
+      <div class="running-head">Quo Vadis</div>
+      <h3>Isi panduan</h3>
+      <dl class="guide-list">
+        <dt>Arsitektur</dt>
+        <dd>Kenali antarmuka, server lokal dan penyimpanan data.</dd>
+        <dt>Alur kerja</dt>
+        <dd>Ikuti perjalanan satu pertanyaan dari Main Agent sampai ke sumbernya.</dd>
+        <dt>Integrasi RAG</dt>
+        <dd>Hubungkan koleksi pengetahuan milikmu ke Atlas.</dd>
+        <dt>Integrasi tool</dt>
+        <dd>Pasang alat di desktop Tools dan tambahkan perintah di Main Agent.</dd>
+      </dl>
+      <button class="ask-compass">Tanya Atlas Compass <span aria-hidden="true">→</span></button>
+      <footer>2</footer>
+    </article>
+  </template>
+</body>
+</html>

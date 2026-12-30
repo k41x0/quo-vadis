@@ -1,1 +1,69 @@
-# quo-vadis
+# Quo Vadis
+
+**[Panduan penggunaan Quo Vadis](docs/panduan.md)** · [Hubungkan RAG ke Atlas](docs/atlas-rag.md) · [Tambahkan tool ke K41 OS](docs/tools.md)
+
+Quo Vadis adalah workspace web lokal untuk ekosistem k41. Pilih karakter atau objek di kantor pixel art, gunakan dock, atau tekan tombol angka 1–5. Di layar kecil, geser kantor untuk melihat meja lain. Tekan `?` untuk melihat pintasan.
+
+Buka **Atlas → buku Atlas → Tanya Atlas Compass** untuk bertanya tentang Quo Vadis. Pilih **Tools** untuk membuka Monitoring, Catatan, atau Aktivitas. Tekan `Esc` untuk menutup panel atau kembali ke kantor. Pengaturan **Kurangi animasi** melewati transisi kamera.
+
+## Empat ruang
+
+| Ruang | Fungsi |
+| --- | --- |
+| [Kantor](http://127.0.0.1:4141/#kantor) | Tampilan awal. Klik karakter, rak buku atau monitor untuk masuk ke ruang lain. Kucing membuka Monitoring. |
+| [Atlas](http://127.0.0.1:4141/#atlas) | Baca profil, impor paket dan kelola koleksi. |
+| [Tools](http://127.0.0.1:4141/#tools) | Jalankan Monitoring, Catatan dan Aktivitas dari desktop K41 OS. |
+| [Main Agent](http://127.0.0.1:4141/#main-agent) | Tulis prompt untuk koleksi aktif atau jalankan perintah lokal. |
+
+Pilih ruang lewat dock atau menu di bagian atas. Di ponsel, menu juga tersedia melalui avatar. Gunakan tombol kembali dan maju di browser untuk menelusuri ruang yang dikunjungi. Draf dan pesan bertahan selama berpindah ruang di tab yang sama. Muat ulang halaman untuk memulai percakapan kosong.
+
+## Jalankan di komputer sendiri
+
+Gunakan Python 3.9 atau lebih baru dari direktori `quo-vadis`. Tidak perlu menginstal paket tambahan.
+
+```sh
+python3 serve.py
+```
+
+Buka [127.0.0.1:4141](http://127.0.0.1:4141). Server hanya mendengarkan koneksi lokal. Hentikan dengan Ctrl+C. Bila server sudah dijalankan sebagai unit sementara `quo-vadis-local`, cukup buka alamat tadi. Untuk menghentikan unit tersebut gunakan `systemctl --user stop quo-vadis-local.service`.
+
+Tanpa Python, buka [public/index.html](public/index.html) langsung di browser. Penyimpanan saat membuka file langsung bergantung pada browser. Tanya jawab Atlas Compass memerlukan server lokal. Semua fitur bawaan bekerja tanpa checkout repo lain.
+
+## Atlas Compass
+
+Buka **Main Agent** dan tanyakan “Bagaimana cara integrasi RAG sendiri?” atau pilih salah satu dari empat topik. Buka rujukan untuk melihat sumber beserta nomor barisnya. Perintah lokal seperti `catatan` tetap membuka panel secara langsung.
+
+[Atlas Compass](atlas/atlas-compass/README.md) memakai profil koleksi dan enam panduan umum yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Aplikasi desktop berada di [tools/](tools/). Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel.
+
+## Tambahkan RAG sendiri
+
+Buka [Atlas](http://127.0.0.1:4141/#atlas) dan klik **+ Tambah RAG**. Pilih **Paket Atlas** untuk mengimpor [ZIP terstruktur](docs/format-rag.md). Tersedia juga **Impor cepat** untuk Markdown atau teks dan **Layanan lokal** untuk API RAG sendiri. Simpan lalu klik **Tanya**. Pilih sumber di kanan atas Main Agent untuk berpindah koleksi. Lihat [format dan batas impor](docs/atlas-rag.md).
+
+Koleksi tambahan tersimpan di `.quo-vadis/atlas.sqlite3` dan dibagikan ke semua tab yang mengakses server yang sama. Gunakan server ini hanya untuk pemakaian lokal pribadi.
+
+## Fitur versi lokal
+
+| Panel | Yang bisa dicoba |
+| --- | --- |
+| Main Agent | Buka `panduan`, `monitoring`, `catatan`, `aktivitas` atau `pengaturan` melalui perintah lokal. |
+| Atlas | Buka buku Atlas untuk mengenal Atlas Compass dan masuk ke Main Agent. |
+| Monitoring domain | Klik kucing atau tekan `M`. Tambah domain dan catat status secara manual. Tanda seru pada kucing menandakan ada domain berstatus Peringatan atau Offline. Belum ada pemeriksaan jaringan otomatis. |
+| Catatan | Tulis catatan yang tersimpan otomatis dan unduh sebagai berkas teks. |
+| Aktivitas | Lihat atau hapus riwayat 50 operasi terakhir. |
+
+Catatan, daftar dan status domain, aktivitas serta preferensi tersimpan di penyimpanan browser untuk alamat yang dipakai. Pesan berada di memori tab. Belum ada akun atau sinkronisasi lintas perangkat.
+
+## Pengujian dan rencana hosting
+
+Jalankan `python3 -B -m unittest -v` untuk menguji aset publik, panduan bawaan dan batas akses server. Contoh modul di folder `docs/` bisa dibaca sebagai dokumentasi. Kode contoh tidak dijalankan otomatis.
+
+[Konfigurasi Vercel](vercel.json) menyalin `atlas/ui.js` dan `tools/desktop.js` ke [public/](public/) dan memilih folder ini sebagai [direktori output statis](https://vercel.com/docs/builds/configure-a-build). Belum ada deployment atau pengaturan subdomain. `serve.py` khusus penggunaan lokal. Integrasi privat di domain memerlukan backend dengan autentikasi dan otorisasi tersendiri. Jangan menyalin checkout k41-core ke direktori publik.
+
+## Dokumentasi
+
+- [Governance](GOVERNANCE.md) mencatat keputusan dan pemilik setiap tanggung jawab.
+- [Rancangan sistem](docs/architecture.md) membahas alur kerja, pilihan teknologi dan keputusan yang masih terbuka.
+- [Alur kerja](docs/logic-flow.md) memetakan jalur interaksi, pertanyaan dan penyimpanan data.
+- [Integrasi dan skenario penerimaan](docs/integrations.md) menjelaskan cakupan Atlas Compass dan cara menguji integrasi opsional.
+- [Aset visual](docs/assets.md) mencatat ilustrasi ruang Main Agent dan prompt pembuatannya.
+- [Lisensi](LICENSE) menggunakan GNU GPL versi 3.
