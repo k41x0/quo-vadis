@@ -4,19 +4,19 @@
 
 ## Kategori RAG: Atlas-managed RAG dan External RAG
 
-Atlas-managed RAG dikelola Atlas: Atlas Compass (satu-satunya RAG bawaan), Paket Atlas dan Impor cepat. Atlas menyimpan atau membaca sumber lokal dan menjalankan retrieval; pembuatan jawaban menggunakan petikan atau model lokal opsional. External RAG dikelola oleh layanan independen yang terhubung ke workspace Atlas. Pengetahuan, indeks dan proses jawabannya tetap milik layanan tersebut, tidak perlu mengikuti format Paket Atlas. Saat ini External RAG hanya mendukung layanan HTTP lokal yang mengembalikan jawaban dan label sumber, bukan koneksi remote atau retrieval terstruktur. Menghapus koneksi External RAG tidak menghapus data atau layanan asal.
+Atlas-managed RAG dikelola Atlas: Atlas Compass (satu-satunya RAG bawaan), Paket Atlas dan Impor cepat. Atlas menyimpan atau membaca sumber lokal dan menjalankan retrieval; pembuatan jawaban menggunakan petikan atau model lokal opsional. External RAG dikelola oleh layanan independen yang terhubung ke workspace Atlas. Pengetahuan, indeks dan proses jawabannya tetap milik layanan tersebut, tidak perlu mengikuti format Paket Atlas. External RAG mendukung REST native, MCP dan custom adapter dengan kemampuan retrieval atau jawaban sesuai kontrak layanan. HTTPS remote memerlukan izin operator; layanan HTTP lokal lama tetap answer-only. Lihat [kontrak connector](external-rag.md). Menghapus koneksi External RAG tidak menghapus data atau layanan asal.
 
 | Kategori | Jenis koleksi (`kind`) | Tanya jawab | Retrieval Atlas |
 | --- | --- | --- | --- |
 | Atlas-managed RAG (`atlas-managed`) | `builtin`, `package`, `documents` | Ya | Ya |
-| External RAG (`external`) | `service` | Ya, melalui layanan lokal | Tidak |
+| External RAG (`external`) | `service` | Sesuai capability layanan atau petikan Atlas | Sesuai capability layanan |
 
-`GET /api/rags` menampilkan `category` dan `capabilities` (boolean `ask` dan `retrieve`) untuk setiap profil, diturunkan dari `kind`, termasuk koleksi lama. Ini menjelaskan dukungan jalur API pada versi ini, bukan hasil pemeriksaan kesehatan layanan atau discovery kemampuan remote. Saat menambah melalui JSON, `category` boleh dihilangkan untuk kompatibilitas; jika dikirim, nilainya harus sesuai `kind`. ZIP langsung tetap merupakan Paket Atlas. Kategori tidak dapat diedit.
+`GET /api/rags` menampilkan `category` dan `capabilities` (boolean `ask` dan `retrieve`) untuk setiap profil, diturunkan dari `kind` untuk koleksi Atlas dan dari profil connector untuk External RAG baru. Capability hulu REST dan MCP diperiksa saat penambahan; adapter ditentukan mapping. Ini bukan indikator kesehatan real-time. Saat menambah melalui JSON, `category` boleh dihilangkan untuk kompatibilitas; jika dikirim, nilainya harus sesuai `kind`. ZIP langsung tetap merupakan Paket Atlas. Kategori tidak dapat diedit.
 
 ## Cara menambahkan dan mengintegrasikan RAG sendiri ke Atlas
 
 1. Buka [ruang Atlas](http://127.0.0.1:4141/#atlas) dan klik **+ Tambah RAG**.
-2. Pilih kategori **Atlas-managed RAG**, kemudian **Paket Atlas** untuk mengatur konsep, alias dan sumber utama atau **Impor cepat** untuk dokumen sederhana. Pilih **External RAG** untuk menyambungkan layanan HTTP lokal yang sudah berjalan.
+2. Pilih kategori **Atlas-managed RAG**, kemudian **Paket Atlas** untuk mengatur konsep, alias dan sumber utama atau **Impor cepat** untuk dokumen sederhana. Pilih **External RAG** dan metode REST, MCP, custom adapter atau layanan lokal lama. Ikuti [kontrak connector](external-rag.md).
 3. Unggah [ZIP sesuai aturan](format-rag.md) dan periksa profilnya. Untuk impor cepat atau layanan, isi nama koleksi, lalu pilih berkas atau masukkan alamat layanan. Klik **Simpan RAG**.
 4. Di profil yang terbuka, klik **Tanya** diikuti nama koleksi. Pastikan nama di kanan atas Main Agent sudah sesuai, lalu kirim pertanyaan.
 
@@ -49,11 +49,11 @@ PDF tidak didukung langsung oleh impor cepat versi saat ini. Konversikan dokumen
 
 ## Sambungkan layanan RAG lokal
 
-Untuk menambah layanan baru, pilih **External RAG** dan isi alamat lengkap endpoint layananmu, misalnya `http://127.0.0.1:9000/ask`. Layanan harus berjalan di mesin server Quo Vadis. Gunakan HTTP, host `127.0.0.1` atau `localhost`, port 1024–65535 selain port Quo Vadis, dan jalur tanpa parameter. Alamat eksternal, kredensial di URL dan pengalihan tidak didukung. Endpoint RAG yang telah terdaftar tidak dapat diedit; buat koleksi layanan baru bila alamat berubah.
+Untuk kontrak lama, pilih **External RAG → Layanan lokal (kontrak lama)** dan isi alamat lengkap endpoint layananmu, misalnya `http://127.0.0.1:9000/ask`. Untuk REST native, MCP atau custom adapter pilih metode terkait dan baca [kontrak connector](external-rag.md). Pada kontrak lama layanan harus berjalan di mesin server Quo Vadis. Gunakan HTTP, host `127.0.0.1` atau `localhost`, port 1024–65535 selain port Quo Vadis, dan jalur tanpa parameter. Alamat eksternal, kredensial di URL dan pengalihan tidak didukung. Endpoint RAG yang telah terdaftar tidak dapat diedit; buat koleksi layanan baru bila alamat berubah.
 
 ### Menghubungkan RAG melalui API eksternal
 
-Alamat eksternal belum didukung. API RAG yang dapat disambungkan saat ini hanya layanan HTTP pada mesin server Quo Vadis (localhost atau 127.0.0.1). Tidak ada akses otomatis ke API cloud atau penyedia luar.
+Alamat eksternal didukung melalui HTTPS untuk REST native, MCP atau custom adapter dengan URL serta IP publik yang diizinkan operator server. Lihat [pengaturan remote dan autentikasi](external-rag.md#koneksi-remote-dan-autentikasi). Tidak ada akses otomatis ke API cloud atau penyedia luar.
 
 ### Memperbarui endpoint RAG
 
@@ -93,7 +93,7 @@ Untuk mengambil bukti tanpa LLM dari koleksi dokumen, Paket Atlas atau Atlas Com
 
 Hasil mempunyai `mode` bernilai `retrieval`, `ambiguous`, atau `insufficient`; `sources` memuat petikan asli, lokasi sumber dan `evidence` (teks yang dipilih untuk konteks). Metadata paket menyertakan revisi sumber, ID dan hash snapshot jika tersedia. Tidak ada jawaban generatif atau permintaan model pada jalur ini. ID hanya mengakses satu koleksi. Jika konsep ambigu, hasil menyertakan pilihan ID. Jika sumber tidak cukup atau tidak muat dalam batas konteks, hasil tidak mengklaim bukti. `metrics.budget_limited` menunjukkan apakah kandidat tidak muat.
 
-`POST /api/rags/ask` tetap memberikan jawaban; kedua endpoint lokal memakai pipeline pemilihan bukti yang sama. Untuk pertanyaan seperti “terus gimana cara hapusnya?”, kirim satu pertanyaan sebelumnya dari koleksi yang sama; sistem dapat mengembalikan `effective_query` bila konteks singkat dipakai. Pertanyaan baru yang menyebut topik sendiri tidak digabung secara otomatis. Riwayat lengkap tidak dikirim. Layanan RAG lokal yang terhubung hanya mendukung jawaban, sehingga endpoint retrieve menolaknya (HTTP 422) tanpa menghubungi layanan tersebut.
+`POST /api/rags/ask` tetap memberikan jawaban; kedua endpoint lokal memakai pipeline pemilihan bukti yang sama. Untuk pertanyaan seperti “terus gimana cara hapusnya?”, kirim satu pertanyaan sebelumnya dari koleksi yang sama; sistem dapat mengembalikan `effective_query` bila konteks singkat dipakai. Pertanyaan baru yang menyebut topik sendiri tidak digabung secara otomatis. Riwayat lengkap tidak dikirim. Connector External RAG baru dapat menyediakan bukti retrieval langsung; Atlas menerapkan batas konteks yang sama. Jika layanan hanya mendukung jawaban (termasuk kontrak lama), endpoint retrieve menolaknya (HTTP 422) tanpa menghubungi layanan. Lihat [mode dan kontrak connector](external-rag.md#retrieval-mode-dan-answer-mode).
 
 Batas konteks menggunakan jumlah karakter teks bukti terformat, bukan token model. Hasil menyertakan `metrics`: karakter bukti terpilih, batas karakter, jumlah passage, indikator batas, waktu seleksi lokal (ms), apakah model dipanggil dan `model_usage` jika tersedia. Jika tidak ada panggilan model token bernilai nol; jika model dipanggil tetapi tidak memberikan statistik valid, penggunaan token bernilai null. Karakter koleksi dapat menjadi pembanding ukuran, bukan bukti penghematan token.
 

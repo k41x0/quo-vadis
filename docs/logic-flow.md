@@ -32,4 +32,4 @@ Kucing dan tombol Monitoring membuka fungsi `showMonitor` yang sama. Saat penggu
 
 ## Alur integrasi RAG dan tool pengguna
 
-Untuk [RAG sendiri](atlas-rag.md), buka **Atlas → + Tambah RAG**. Unggah [paket ZIP](format-rag.md), gunakan impor cepat atau masukkan alamat layanan lokal. Pilih koleksi di Main Agent sebelum mengirim pertanyaan. Server hanya memproses sumber pada koleksi itu. Untuk [tool sendiri](tools.md), arahkan ikon dan perintah ke satu panel. Operasi yang memerlukan kredensial dilakukan oleh server.
+Untuk [RAG sendiri](atlas-rag.md), buka **Atlas → + Tambah RAG**. Unggah [paket ZIP](format-rag.md), gunakan impor cepat, atau pilih connector [REST, MCP atau custom adapter](external-rag.md) dan alamat layanan tepercaya. Untuk External RAG, server hanya mengirim satu query ke endpoint terdaftar, menormalisasi jawaban atau bukti, dan menggunakan model lokal hanya bila diperlukan oleh retrieval. Pilih koleksi di Main Agent sebelum mengirim pertanyaan. Server hanya memproses sumber pada koleksi itu. Untuk [tool sendiri](tools.md), arahkan ikon dan perintah ke satu panel. Operasi yang memerlukan kredensial dilakukan oleh server.

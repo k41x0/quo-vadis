@@ -133,4 +133,4 @@ RAG terdaftar tidak bisa diedit atau ditimpa. Saat membuat revisi ZIP di luar At
 
 ## Cakupan aturan
 
-Kontrak ini berlaku untuk **Paket Atlas**. **Impor cepat** menghasilkan metadata otomatis dari berkas sederhana. **Layanan lokal** memakai [kontrak HTTP](atlas-rag.md#sambungkan-layanan-rag-lokal) dan mengelola indeks sendiri. [Compass](../atlas/atlas-compass/README.md) memakai format konsep yang sama dengan izin khusus untuk membaca panduan terdaftar dari repositori. ZIP pengguna hanya boleh merujuk `resources/` di dalam paketnya.
+Kontrak ini berlaku untuk **Paket Atlas**. **Impor cepat** menghasilkan metadata otomatis dari berkas sederhana. **External RAG** memakai [kontrak connector](external-rag.md) atau [HTTP lokal lama](atlas-rag.md#sambungkan-layanan-rag-lokal) dan mengelola indeks sendiri. [Compass](../atlas/atlas-compass/README.md) memakai format konsep yang sama dengan izin khusus untuk membaca panduan terdaftar dari repositori. ZIP pengguna hanya boleh merujuk `resources/` di dalam paketnya.

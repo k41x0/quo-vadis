@@ -4,6 +4,8 @@
 let ragList=[];
 const ragLabels={builtin:'Bawaan',package:'Paket Atlas',documents:'Impor cepat',service:'Layanan lokal'};
 const categoryLabels={'atlas-managed':'Atlas-managed RAG','external':'External RAG'};
+const connectorLabels={rest:'REST native',mcp:'MCP',adapter:'Custom adapter'};
+const kindLabel=rag=>connectorLabels[rag.connector?.type] || ragLabels[rag.kind];
 const categoryOf=rag=>rag.category || (rag.kind==='service'?'external':'atlas-managed');
 const localHelp='Jalankan python3 serve.py lalu buka http://127.0.0.1:4141 untuk mengelola RAG lokal.';
 
@@ -11,7 +13,7 @@ async function atlasRequest(path='',data) {
   if(!atlasServer)throw new Error(localHelp);
   const controller=new AbortController();
   const importing=path==='/inspect' || path==='/save';
-  const timeout=importing?null:setTimeout(()=>controller.abort(),20000);
+  const timeout=importing?null:setTimeout(()=>controller.abort(),40000);
   const zip=data?.archive instanceof File;
   const headers={};
   if(data)headers['Content-Type']=zip?'application/zip':'application/json';
@@ -145,17 +147,17 @@ panels.collection=function showCollection(profile) {
     pages.querySelector('h2').textContent=rag.name;
     ask.textContent='Tanya '+rag.name+' →';
     if(rag.kind!=='builtin') {
-      pages.querySelector('.running-head').textContent=categoryLabels[categoryOf(rag)]+' · '+ragLabels[rag.kind];
+      pages.querySelector('.running-head').textContent=categoryLabels[categoryOf(rag)]+' · '+kindLabel(rag);
       const [description,info]=pages.querySelectorAll('.front p');
       description.textContent=rag.description || 'Koleksi pribadi di Atlas.';
       info.textContent=categoryOf(rag)==='external'
-        ? 'External RAG · pengetahuan dan jawaban dikelola oleh layanan sendiri; hanya mendukung tanya jawab.'
+        ? 'External RAG · '+kindLabel(rag)+' · '+(rag.capabilities?.retrieve?'retrieval':'')+(rag.capabilities?.ask?(rag.capabilities?.retrieve?' dan jawaban':'jawaban'):'')+'. Sumber dikelola layanan sendiri.'
         : 'Atlas-managed RAG · pencarian bukti dan jawaban diproses oleh Atlas.';
       pages.querySelector('h3').textContent='Sumber pengetahuan';
       const list=pages.querySelector('.guide-list');
       list.replaceChildren();
       if(rag.kind==='service') {
-        list.append(element('dt','Layanan lokal'),element('dd',rag.endpoint));
+        list.append(element('dt',kindLabel(rag)),element('dd',rag.endpoint));
       } else {
         if(rag.package) {
           const info=rag.package;
@@ -203,7 +205,7 @@ panels.rags=async function showRags() {
       const current=agent.current.id===rag.id;
       card.dataset.id=rag.id;
       if(current)card.classList.add('selected');
-      const label=ragLabels[rag.kind]+(current?' · Dipilih':'');
+      const label=kindLabel(rag)+(current?' · Dipilih':'');
       const profile=ragButton(rag.name,()=>openPanel('collection',rag),'rag-name');
       profile.prepend(sprite('atlas'));
       profile.title='Baca profil '+rag.name;
@@ -261,10 +263,30 @@ panels.ragForm=function showRagForm() {
       <input type="file" name="files" accept=".md,.txt" multiple>
       <small>Atlas membuat satu konsep per berkas Markdown atau teks UTF-8. Pilih 1–20 berkas. Salinan disimpan di server Quo Vadis lokal.</small>
     </label>
-    <label class="service">Alamat layanan RAG
-      <input name="endpoint" type="url" maxlength="240" placeholder="http://127.0.0.1:9000/ask" autocomplete="off">
-      <small>RAG dikelola oleh layanan sendiri. Saat ini hanya HTTP ke 127.0.0.1 atau localhost: layanan menerima query dan mengembalikan answer serta sources. API remote belum didukung.</small>
-    </label>
+    <div class="service stack">
+      <label>Metode integrasi
+        <select name="connectorType">
+          <option value="rest">REST native v1</option>
+          <option value="mcp">MCP Streamable HTTP</option>
+          <option value="adapter">Custom adapter JSON</option>
+          <option value="legacy">Layanan lokal (kontrak lama)</option>
+        </select>
+      </label>
+      <label>Alamat layanan RAG
+        <input name="endpoint" type="url" maxlength="240" placeholder="http://127.0.0.1:9000/rag" autocomplete="off">
+        <small>HTTP loopback atau HTTPS remote yang diizinkan operator. Pertanyaan dikirim ke alamat ini. <a href="/api/rags/connectors.md" target="_blank" rel="noopener">Kontrak dan contoh ↗</a></small>
+      </label>
+      <div class="mcp-config stack">
+        <label>Versi MCP<select name="protocol"><option>2026-07-28</option><option>2025-11-25</option><option>2025-06-18</option></select></label>
+        <label>Nama tool retrieval<input name="retrieveTool" placeholder="retrieve" maxlength="128" autocomplete="off"></label>
+        <label>Nama tool jawaban<input name="askTool" placeholder="ask" maxlength="128" autocomplete="off"></label>
+        <small>Isi minimal satu nama tool read-only yang menerima query string dan menghasilkan JSON RAG.</small>
+      </div>
+      <label class="adapter-config">Mapping operasi JSON
+        <textarea name="mapping" rows="7" maxlength="4000" placeholder='{"retrieve":{"query_field":"question","sources":"/hits","title":"/name","evidence":"/text"}}'></textarea>
+        <small>Mapping deklaratif; tidak menjalankan kode. Gunakan contoh pada panduan kontrak.</small>
+      </label>
+    </div>
     <p class="rag-error" role="alert"></p>
     <div class="row"><button type="button" class="outline" data-open="rags">Batal</button><button class="action" type="submit">Simpan RAG</button></div>`;
   if(currentRoom==='library') {
@@ -309,6 +331,13 @@ panels.ragForm=function showRagForm() {
     managedFieldset.hidden=managedFieldset.disabled=service;
     form.querySelector('.upload').hidden=kind!=='documents';
     form.querySelector('.service').hidden=!service;
+    fields.connectorType.disabled=!service;
+    const mcp=service && fields.connectorType.value==='mcp', adapter=service && fields.connectorType.value==='adapter';
+    form.querySelector('.mcp-config').hidden=!mcp;
+    for(const input of [fields.protocol,fields.retrieveTool,fields.askTool])input.disabled=!mcp;
+    form.querySelector('.adapter-config').hidden=!adapter;
+    fields.mapping.disabled=!adapter;
+    fields.mapping.required=adapter;
     form.querySelector('.package').hidden=!pack;
     for(const input of [name,fields.description])input.disabled=input.parentElement.hidden=pack;
     fields.endpoint.disabled=!service;
@@ -325,14 +354,14 @@ panels.ragForm=function showRagForm() {
     error.textContent='';
     submit.disabled=pack && !archive;
   }
-  categoryFieldset.onchange=managedFieldset.onchange=showType;
+  categoryFieldset.onchange=managedFieldset.onchange=fields.connectorType.onchange=showType;
   showType();
   form.querySelector('[name=category]:checked').focus();
   form.onsubmit=async event=>{
     event.preventDefault();
     if(submit.disabled)return;
     const data={kind:selectedKind(),category:fields.category.value};
-    submit.disabled=categoryFieldset.disabled=managedFieldset.disabled=zip.disabled=true;
+    submit.disabled=categoryFieldset.disabled=managedFieldset.disabled=zip.disabled=fields.connectorType.disabled=true;
     submit.textContent='Menyimpan…';
     error.textContent='';
     try {
@@ -340,8 +369,22 @@ panels.ragForm=function showRagForm() {
       else {
         data.name=name.value;
         data.description=fields.description.value;
-        if(data.kind==='service')data.endpoint=fields.endpoint.value.trim();
-        else if(fileInput.files.length)data.files=await upload([...fileInput.files]);
+        if(data.kind==='service') {
+          data.endpoint=fields.endpoint.value.trim();
+          const type=fields.connectorType.value;
+          if(type==='rest')data.connector={type};
+          if(type==='mcp') {
+            const tools={};
+            if(fields.retrieveTool.value.trim())tools.retrieve=fields.retrieveTool.value.trim();
+            if(fields.askTool.value.trim())tools.ask=fields.askTool.value.trim();
+            data.connector={type,protocol:fields.protocol.value,tools};
+          }
+          if(type==='adapter') {
+            let operations;
+            try {operations=JSON.parse(fields.mapping.value)} catch {throw new Error('Mapping adapter harus berupa JSON valid.')}
+            data.connector={type,operations};
+          }
+        } else if(fileInput.files.length)data.files=await upload([...fileInput.files]);
       }
       const result=await atlasRequest('/save',data);
       updateRags(result.items,result.id);
@@ -354,6 +397,7 @@ panels.ragForm=function showRagForm() {
     } finally {
       categoryFieldset.disabled=false;
       managedFieldset.disabled=fields.category.value==='external';
+      fields.connectorType.disabled=fields.category.value!=='external';
       zip.disabled=selectedKind()!=='package';
       submit.disabled=selectedKind()==='package' && !archive;
       submit.textContent='Simpan RAG';

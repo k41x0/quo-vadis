@@ -240,7 +240,7 @@ function element(tag,text,cls) {
 }
 
 const modeLabels={
-  extract:'Petikan sumber', service:'Layanan RAG lokal', model:'Model lokal',
+  extract:'Petikan sumber', service:'Jawaban External RAG', model:'Model lokal',
   fallback:'Model tidak tersedia atau jawaban tidak valid · Petikan sumber',
   ambiguous:'Pilih konsep', insufficient:'Bukti belum cukup'
 };
@@ -257,6 +257,12 @@ function renderMessage({text,cls='reply',result}) {
   }
   bubble.append(document.createTextNode(text));
   result?.sources.forEach((source,i)=>{
+    if(source.evidence && !source.excerpt) {
+      const item=element('details','','reference');
+      item.append(element('summary',`[${i+1}] ${source.title}`),element('pre',source.evidence));
+      bubble.append(item);
+      return;
+    }
     if(!source.excerpt) {
       bubble.append(element('div',`[${i+1}] ${source.title}`,'reference'));
       return;
@@ -306,9 +312,19 @@ function showAgent() {
     $('.agent-start h3').textContent=builtin?'Mau mulai dari mana?':rag.name;
     intro.textContent=builtin ? original : (rag.description || 'Ajukan pertanyaan tentang koleksi ini.');
     $('#agent .destination')?.remove();
+    $('#agent .external-mode')?.remove();
     if(rag.kind==='service') {
       const notice=element('small','Pertanyaan dikirim ke '+rag.endpoint,'destination');
       $('#prompt-form').prepend(notice);
+      if(rag.capabilities?.retrieve && rag.capabilities?.ask) {
+        const modes=element('select','','external-mode');
+        modes.setAttribute('aria-label','Mode External RAG');
+        modes.add(new Option('Retrieval · Atlas', 'retrieve'));
+        modes.add(new Option('Jawaban · External RAG', 'ask'));
+        modes.value=next.externalMode || 'retrieve';
+        modes.onchange=()=>{next.externalMode=modes.value};
+        $('#prompt-form').prepend(modes);
+      }
     }
     if(next.scroll!==undefined) next.log.scrollTop=next.scroll;
     updateControls();
@@ -355,6 +371,7 @@ function showAgent() {
       if(!session.rag.id)throw new Error('Pilih atau tambahkan RAG di rak Atlas.');
       const request={id:session.rag.id,revision:session.rag.revision,query};
       if(session.rag.kind!=='service' && session.lastQuery)request.previous_query=session.lastQuery;
+      if(session.rag.kind==='service' && session.rag.connector && session.externalMode)request.external_mode=session.externalMode;
       const result=await atlasRequest('/ask',request);
       if(session.rag.kind!=='service' && ['extract','model','fallback'].includes(result.mode))session.lastQuery=(result.effective_query || query).slice(0,500);
       else if(session.rag.kind!=='service')session.lastQuery=null;

@@ -4,19 +4,19 @@
 
 ## Versi bawaan
 
-[Server lokal](../serve.py) menyajikan antarmuka dan melayani [koleksi Atlas](../atlas/__init__.py). Main Agent memproses perintah lokal dan mengirim pertanyaan ke koleksi terpilih melalui `POST /api/rags/ask`. Untuk klien yang hanya memerlukan bukti lokal, `POST /api/rags/retrieve` tidak memanggil model. Layanan terhubung tetap menggunakan kontrak jawaban, bukan retrieval; lihat [kontrak](atlas-rag.md#api-retrieval-atlas).
+[Server lokal](../serve.py) menyajikan antarmuka dan melayani [koleksi Atlas](../atlas/__init__.py). Main Agent memproses perintah lokal dan mengirim pertanyaan ke koleksi terpilih melalui `POST /api/rags/ask`. Untuk klien yang hanya memerlukan bukti lokal, `POST /api/rags/retrieve` tidak memanggil model. Layanan terhubung dapat memakai retrieval atau answer sesuai [kontrak connector](external-rag.md); profil lama hanya answer.
 
 ## Atlas Compass
 
 [Atlas Compass](../atlas/atlas-compass/README.md) menjadi satu-satunya RAG bawaan. Lihat [alur kerja](logic-flow.md) untuk pembagian tanggung jawab browser, server dan layanan model opsional.
 
-[UI Atlas](../atlas/ui.js) membaca profil lewat `GET /api/rags`, termasuk kategori dan kemampuan API yang diturunkan dari jenis koleksi. Atlas-managed RAG mencakup Compass, paket dan impor cepat; External RAG menyambungkan layanan independen tanpa mewajibkan format paket. Saat ini koneksi External RAG hanya lokal dan mendukung tanya jawab. Formulir hanya menambah koleksi lewat `POST /api/rags/save`. `POST /api/rags/delete` menghapus koleksi pengguna. Server menentukan sumber dari ID yang terdaftar. Klien tidak bisa memilih lokasi berkas pada server.
+[UI Atlas](../atlas/ui.js) membaca profil lewat `GET /api/rags`, termasuk kategori serta kemampuan API dari profil connector atau jenis koleksi lama. Atlas-managed RAG mencakup Compass, paket dan impor cepat; External RAG menyambungkan layanan independen tanpa mewajibkan format paket. REST native, MCP, dan custom adapter mendukung koneksi lokal dan HTTPS remote yang diizinkan operator. Capability hulu menentukan retrieval/answer. Formulir hanya menambah koleksi lewat `POST /api/rags/save`. `POST /api/rags/delete` menghapus koleksi pengguna. Server menentukan sumber dari ID yang terdaftar. Klien tidak bisa memilih lokasi berkas pada server.
 
 ## Integrasi pilihan pengguna
 
 Penambahan RAG dilakukan langsung melalui UI. Untuk mengembangkan tool gunakan [salinan uji](panduan.md#sebelum-mengikuti-tutorial-pengembang).
 
-- [Hubungkan RAG ke Atlas](atlas-rag.md) menjelaskan impor dokumen dan kontrak layanan lokal.
+- [Hubungkan RAG ke Atlas](atlas-rag.md) menjelaskan impor dokumen; [kontrak External RAG](external-rag.md) membahas metode koneksi, mode, autentikasi dan mapping.
 - [Tambahkan tool](tools.md) menghubungkan ikon desktop dan perintah Main Agent ke panel yang sama. Tutorial juga membahas WebUI terpisah, API dan CLI.
 
 Simpan dokumen privat dan kredensial di luar direktori `public/`. Untuk penggunaan bersama, batasi akses berdasarkan pengguna dan proyek di server sebelum mengambil data atau menjalankan alat.
@@ -27,7 +27,8 @@ Simpan dokumen privat dan kredensial di luar direktori `public/`. Untuk pengguna
 | --- | --- | --- |
 | Sekarang | Impor [contoh paket](format-rag.md). Tanyakan `hari kirim`. | Jawaban merujuk `pengiriman.md`. Jika pemilik utama dihapus dari pemetaan, impor gagal dan koleksi lama tetap dapat dipakai. |
 | Sekarang | Buka buku Atlas dan tambah RAG dari dokumen. | Profil koleksi tersedia tanpa perubahan kode dan dapat dipilih dari Main Agent. |
-| Sekarang | Tambahkan layanan RAG HTTP lokal sebagai External RAG; coba retrieval lalu putuskan koneksi. | Profil external, ask tersedia, retrieve ditolak (422); penghapusan tidak mengubah layanan asal. |
+| Sekarang | Tambahkan layanan RAG HTTP lokal dengan kontrak lama; coba retrieval lalu putuskan koneksi. | Profil external, ask tersedia, retrieve ditolak (422); penghapusan tidak mengubah layanan asal. |
+| Sekarang | Tambahkan fixture REST native, MCP dan adapter. | Retrieval dan jawaban sesuai capability; mode tidak didukung ditolak; respons rusak tidak dialihkan ke koleksi lain. |
 | Sekarang | Buka Tools lalu pilih Monitoring. Buka juga melalui kucing. | Keduanya membuka daftar domain lokal yang sama. |
 | Sekarang | Tanyakan cara menambahkan domain. | Jawaban merujuk bagian [Menambahkan domain ke monitoring](panduan.md#menambahkan-domain-ke-monitoring). |
 | Sekarang | Tanyakan isi catatan pribadi. | Jawaban membatasi diri pada dokumentasi penggunaan. |

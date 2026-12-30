@@ -70,6 +70,36 @@
       "concept_id": "RAG-Kategori",
       "target_id": "integrasi-rag",
       "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Connector-RAG",
+      "target_id": "external-rag",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "RAG-Modes",
+      "target_id": "external-rag",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "REST-Native",
+      "target_id": "external-rag",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "MCP-RAG",
+      "target_id": "external-rag",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Adapter-RAG",
+      "target_id": "external-rag",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Remote-RAG",
+      "target_id": "external-rag",
+      "role": "canonical-owner"
     }
   ]
 }

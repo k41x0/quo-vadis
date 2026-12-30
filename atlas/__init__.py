@@ -7,7 +7,7 @@ import re
 import sqlite3
 from uuid import uuid4
 
-from . import package
+from . import package, external
 from .package import MAX_FILES
 from .retrieval import (MAX_CONTEXT_CHARS, MIN_CONTEXT_CHARS, ask_compass, ask_documents,
                         ask_package, build_index, compass_config, sections)
@@ -37,6 +37,9 @@ def database():
             collection_id TEXT PRIMARY KEY, package_id TEXT UNIQUE NOT NULL,
             metadata TEXT NOT NULL, snapshot TEXT NOT NULL
         )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS connectors (
+            collection_id TEXT PRIMARY KEY, config TEXT NOT NULL
+        )""")
         yield db
 
 
@@ -51,7 +54,8 @@ def collection_category(kind):
 def catalogue_profile(item):
     category = collection_category(item["kind"])
     return dict(item, category=category,
-                capabilities={"ask": True, "retrieve": category == "atlas-managed"})
+                capabilities=item.get("connector", {}).get("capabilities",
+                    {"ask": True, "retrieve": category == "atlas-managed"}))
 
 
 def catalogue():
@@ -59,10 +63,14 @@ def catalogue():
     items = [dict(builtin, kind="builtin")] if builtin else []
     if DATABASE.exists():
         with database() as db:
-            for row in db.execute("""SELECT id,name,description,kind,files,endpoint,revision,metadata,snapshot
-                                     FROM collections LEFT JOIN packages ON id=collection_id ORDER BY name_key"""):
+            for row in db.execute("""SELECT id,name,description,kind,files,endpoint,revision,metadata,snapshot,config
+                                     FROM collections LEFT JOIN packages ON id=packages.collection_id
+                                     LEFT JOIN connectors ON id=connectors.collection_id ORDER BY name_key"""):
                 item = dict(row, files=json.loads(row["files"]))
                 metadata, digest = item.pop("metadata"), item.pop("snapshot")
+                config = item.pop("config")
+                if config:
+                    item["connector"] = external.summary(json.loads(config))
                 if metadata:
                     item["package"] = package.summary(json.loads(metadata), digest)
                 items.append(item)
@@ -148,7 +156,9 @@ def save(data, server_port):
     category = collection_category(kind)
     if "category" in data and data["category"] != category:
         raise AtlasError("Kategori RAG tidak sesuai dengan jenis sumber.")
-    endpoint, documents, meta = "", {}, None
+    if "connector" in data and kind != "service":
+        raise AtlasError("Connector hanya untuk External RAG.")
+    endpoint, documents, meta, config = "", {}, None, None
     if kind == "package":
         meta, documents, digest = prepare_package(data.get("archive"))
         name, description = meta[0]["name"], meta[0]["description"]
@@ -159,7 +169,10 @@ def save(data, server_port):
         raise AtlasError("Nama koleksi sudah dipakai.", 409)
     if kind == "service":
         endpoint = text(data.get("endpoint"), 240, "alamat layanan")
-        service_address(endpoint, server_port)
+        if "connector" in data:
+            config = external.prepare(data["connector"], endpoint, server_port)
+        else:
+            service_address(endpoint, server_port)
     elif kind == "documents":
         documents = validate_upload(data.get("files"))
     elif kind != "package":
@@ -180,6 +193,9 @@ def save(data, server_port):
             db.execute("""INSERT INTO collections
                        (name,name_key,description,kind,files,endpoint,documents,id)
                        VALUES (?,?,?,?,?,?,?,?)""", values)
+            if config:
+                db.execute("INSERT INTO connectors (collection_id,config) VALUES (?,?)",
+                           (ident, json.dumps(config)))
             if meta:
                 db.execute("""INSERT INTO packages (collection_id,package_id,metadata,snapshot)
                            VALUES (?,?,?,?)""",
@@ -196,6 +212,7 @@ def remove(ident, revision=None):
     with database() as db:
         db.execute("BEGIN IMMEDIATE")
         lookup(db, ident, revision)
+        db.execute("DELETE FROM connectors WHERE collection_id=?", (ident,))
         db.execute("DELETE FROM packages WHERE collection_id=?", (ident,))
         db.execute("DELETE FROM collections WHERE id=?", (ident,))
     build_index.cache_clear()
@@ -224,21 +241,31 @@ def ask_service(endpoint, query, server_port):
 
 
 def ask(ident, query, server_port, revision=None, previous_query=None,
-        budget=MAX_CONTEXT_CHARS, retrieval_only=False):
+        budget=MAX_CONTEXT_CHARS, retrieval_only=False, external_mode=None):
     if type(budget) is not int or not MIN_CONTEXT_CHARS <= budget <= MAX_CONTEXT_CHARS:
         raise AtlasError(f"Batas konteks harus {MIN_CONTEXT_CHARS}–{MAX_CONTEXT_CHARS} karakter.")
     options = dict(previous_query=previous_query, budget=budget, retrieval_only=retrieval_only)
     builtin = compass_config()
     if builtin and ident == builtin["id"]:
+        if external_mode is not None:
+            raise AtlasError("Mode External RAG hanya untuk connector.")
         return ask_compass(query, **options)
     with database() as db:
         db.execute("BEGIN")
         item = lookup(db, ident, revision)
         record = db.execute("SELECT * FROM packages WHERE collection_id=?", (ident,)).fetchone()
+        connection = db.execute("SELECT config FROM connectors WHERE collection_id=?", (ident,)).fetchone()
     if item["kind"] == "service":
+        if connection:
+            return external.ask(json.loads(connection["config"]), item["endpoint"], server_port,
+                                query, budget, retrieval_only, external_mode)
+        if external_mode not in (None, "ask"):
+            raise AtlasError("Layanan lama hanya menyediakan jawaban.", 422)
         if retrieval_only:
             raise AtlasError("Layanan ini hanya menyediakan jawaban, bukan bukti retrieval terstruktur.", 422)
         return ask_service(item["endpoint"], query, server_port)
+    if external_mode is not None:
+        raise AtlasError("Mode External RAG hanya untuk connector.")
     documents = json.loads(item["documents"])
     if record:
         meta = json.loads(record["metadata"])

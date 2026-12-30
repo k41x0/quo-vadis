@@ -136,6 +136,67 @@
       ],
       "scope": "Pemisahan pengelolaan sumber, koneksi dan kemampuan retrieval",
       "canonical_owner": "integrasi-rag"
+    },
+    {
+      "concept_id": "Connector-RAG",
+      "label": "Metode integrasi External RAG",
+      "aliases": [
+        "connector RAG",
+        "hybrid RAG"
+      ],
+      "scope": "Kontrak integrasi hybrid",
+      "canonical_owner": "external-rag"
+    },
+    {
+      "concept_id": "RAG-Modes",
+      "label": "Retrieval Mode dan Answer Mode",
+      "aliases": [
+        "retrieval mode",
+        "answer mode"
+      ],
+      "scope": "Kemampuan hulu dan penggunaan model",
+      "canonical_owner": "external-rag"
+    },
+    {
+      "concept_id": "REST-Native",
+      "label": "REST native v1",
+      "aliases": [
+        "REST native",
+        "REST API RAG"
+      ],
+      "scope": "Kontrak HTTP JSON",
+      "canonical_owner": "external-rag"
+    },
+    {
+      "concept_id": "MCP-RAG",
+      "label": "MCP Streamable HTTP",
+      "aliases": [
+        "MCP RAG",
+        "MCP"
+      ],
+      "scope": "Tool read-only dan protokol",
+      "canonical_owner": "external-rag"
+    },
+    {
+      "concept_id": "Adapter-RAG",
+      "label": "Custom adapter JSON",
+      "aliases": [
+        "custom adapter",
+        "adapter RAG"
+      ],
+      "scope": "Mapping JSON deklaratif",
+      "canonical_owner": "external-rag"
+    },
+    {
+      "concept_id": "Remote-RAG",
+      "label": "Koneksi remote dan autentikasi",
+      "aliases": [
+        "remote RAG",
+        "autentikasi RAG",
+        "API remote"
+      ],
+      "scope": "Allowlist HTTPS dan kredensial",
+      "canonical_owner": "external-rag"
     }
   ]
 }

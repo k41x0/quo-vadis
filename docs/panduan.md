@@ -57,7 +57,7 @@ Saat kamu pindah ruang, teks yang belum dikirim dan 30 pesan terakhir tetap ada 
 
 ### Perintah lokal Main Agent
 
-Ketik `atlas`, `tools` atau `kantor` untuk berpindah ruang. Ketik `koleksi` untuk memilih RAG. Ketik `panduan` untuk membuka buku, `monitoring` untuk daftar domain, atau `catatan`, `aktivitas` dan `pengaturan` untuk panel terkait. Pertanyaan lain masuk ke koleksi terpilih. Setiap pertanyaan diproses sendiri. Koleksi terdaftar tidak bisa diedit; pengguna dapat menambah atau menghapus koleksi pribadi melalui Atlas. Pilih Atlas-managed RAG untuk impor sumber atau External RAG untuk menghubungkan layanan independen di localhost. Lihat [kategori dan kemampuan](atlas-rag.md#kategori-rag-atlas-managed-rag-dan-external-rag).
+Ketik `atlas`, `tools` atau `kantor` untuk berpindah ruang. Ketik `koleksi` untuk memilih RAG. Ketik `panduan` untuk membuka buku, `monitoring` untuk daftar domain, atau `catatan`, `aktivitas` dan `pengaturan` untuk panel terkait. Pertanyaan lain masuk ke koleksi terpilih. Setiap pertanyaan diproses sendiri. Koleksi terdaftar tidak bisa diedit; pengguna dapat menambah atau menghapus koleksi pribadi melalui Atlas. Pilih Atlas-managed RAG untuk impor sumber atau External RAG untuk menghubungkan layanan independen melalui [REST native, MCP atau custom adapter](external-rag.md), lokal atau HTTPS remote yang diizinkan. Lihat [kategori dan kemampuan](atlas-rag.md#kategori-rag-atlas-managed-rag-dan-external-rag).
 
 ## Tools dan monitoring
 
@@ -88,7 +88,7 @@ Catatan, riwayat, preferensi dan status domain tersimpan di browser pada alamat 
 | Port 4141 sudah dipakai | Coba buka [alamat lokal](http://127.0.0.1:4141) sebelum menjalankan server kedua. |
 | Catatan menghilang setelah berpindah alamat | Kembali ke alamat semula. `localhost`, `127.0.0.1` dan file lokal memiliki ruang penyimpanan berbeda. |
 | Atlas Compass tidak tersedia | Buka alamat lokal melalui `python3 serve.py`. Periksa [dokumen sumber dan layanan model](../atlas/atlas-compass/README.md). |
-| Ingin menambah RAG sendiri | Klik **Atlas → + Tambah RAG**. Ikuti [panduan impor atau layanan lokal](atlas-rag.md). |
+| Ingin menambah RAG sendiri | Klik **Atlas → + Tambah RAG**. Ikuti [panduan impor atau connector External RAG](atlas-rag.md). |
 | Ingin memasang tool | Ikuti [tutorial pengembang](tools.md). |
 
 ## Sebelum mengikuti tutorial pengembang

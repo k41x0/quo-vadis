@@ -35,6 +35,8 @@ class LocalWorkspace(unittest.TestCase):
             self.assertEqual(self.request(route, 200), path.read_bytes())
         for route, name in ASSETS.items():
             self.assertEqual(self.request(route, 200), (PUBLIC / name).read_bytes())
+        self.assertEqual(self.request("/api/rags/connectors.md", 200),
+                         (PUBLIC.parent/"docs/external-rag.md").read_bytes())
         self.assertEqual(self.request("/api/rags/format.md", 200),
                          (PUBLIC.parent/"docs/format-rag.md").read_bytes())
         self.assertEqual(json.loads((PUBLIC.parent / 'vercel.json').read_text())['outputDirectory'],

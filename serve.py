@@ -46,9 +46,9 @@ class LocalUI(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
-        if self.path == "/api/rags/format.md":
+        if self.path in {"/api/rags/format.md", "/api/rags/connectors.md"}:
             try:
-                guide = atlas.retrieval.read_source("docs/format-rag.md")
+                guide = atlas.retrieval.read_source("docs/external-rag.md" if self.path.endswith("connectors.md") else "docs/format-rag.md")
                 return self.reply(200, guide, "text/plain; charset=utf-8")
             except (OSError, ValueError):
                 return self.json_reply({"error": "Panduan format tidak tersedia."}, 503)
@@ -132,10 +132,11 @@ class LocalUI(BaseHTTPRequestHandler):
                 previous = atlas.text(data["previous_query"], 500, "pertanyaan sebelumnya") if "previous_query" in data else None
                 result = atlas.ask(ident, query, port, data.get("revision"), previous_query=previous,
                                    budget=data.get("context_budget_chars", atlas.MAX_CONTEXT_CHARS),
+                                   external_mode=data.get("external_mode"),
                                    retrieval_only=self.path == "/api/rags/retrieve")
         except atlas.package.InvalidPackage as error:
             return self.json_reply({"error": str(error)}, 400)
-        except atlas.AtlasError as error:
+        except (atlas.AtlasError, atlas.external.ConnectorError) as error:
             return self.json_reply({"error": str(error)}, error.status)
         except (sqlite3.Error, OSError, ValueError, KeyError, TypeError):
             return self.json_reply({"error": "Sumber RAG atau penyimpanan lokal tidak tersedia."}, 503)
