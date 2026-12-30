@@ -4,6 +4,12 @@
 
 External RAG memakai pendekatan hybrid: REST native atau MCP menyediakan akses mengikuti kontrak, sedangkan custom adapter memetakan JSON layanan yang sudah ada. Atlas tidak menentukan format knowledge base, indeks atau model di layanan independen. Ketiga connector menggunakan profil koleksi hanya-baca; memutuskan koneksi tidak mengirim operasi hapus ke layanan asal.
 
+## Batas tanggung jawab External RAG
+
+Penyedia External RAG bertanggung jawab atas pengetahuan, query understanding, indexing, pemilihan evidence, ranking dan jawaban yang dihasilkannya. Quo Vadis bersifat RAG-agnostic: mengelola registrasi, koneksi, autentikasi yang didukung, validasi format respons, batas konteks lokal, isolasi dan penanganan gangguan. Respons provider yang valid secara format belum tentu benar atau relevan secara semantik. Quo Vadis tidak mengubah knowledge atau memperbaiki retrieval internal provider. Kegagalan provider tidak boleh memicu pengalihan otomatis ke koleksi lain.
+
+Saat Quo Vadis sendiri memilih evidence atau menyusun jawaban (mesin Atlas-managed atau model lokal opsional), pemrosesan lokal itu tetap tanggung jawab Quo Vadis; akurasi isi dokumen impor tetap tanggung jawab pemilik sumber. Untuk menguji kualitas retrieval dan perilaku RAG Quo Vadis gunakan [Atlas Compass](../atlas/atlas-compass/README.md#evaluasi-retrieval-compass); layanan independen hanya subjek uji integrasi dan konektivitas.
+
 ## Metode integrasi External RAG
 
 Di **Atlas → + Tambah RAG → External RAG**, pilih REST native v1, MCP Streamable HTTP, Custom adapter JSON atau Layanan lokal (kontrak lama). Isi nama dan endpoint yang kamu percayai. REST melakukan pemeriksaan capability dan MCP memeriksa tool yang dipilih sebelum menyimpan. Custom adapter memvalidasi mapping saat menyimpan dan memvalidasi respons saat pertama digunakan. Satu koleksi hanya memakai satu endpoint dan tidak akan beralih otomatis ke connector lain jika gagal.

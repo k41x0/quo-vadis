@@ -13,6 +13,8 @@ Atlas-managed RAG dikelola Atlas: Atlas Compass (satu-satunya RAG bawaan), Paket
 
 `GET /api/rags` menampilkan `category` dan `capabilities` (boolean `ask` dan `retrieve`) untuk setiap profil, diturunkan dari `kind` untuk koleksi Atlas dan dari profil connector untuk External RAG baru. Capability hulu REST dan MCP diperiksa saat penambahan; adapter ditentukan mapping. Ini bukan indikator kesehatan real-time. Saat menambah melalui JSON, `category` boleh dihilangkan untuk kompatibilitas; jika dikirim, nilainya harus sesuai `kind`. ZIP langsung tetap merupakan Paket Atlas. Kategori tidak dapat diedit.
 
+Untuk batas tanggung jawab pengolahan knowledge dan cara mengevaluasi integrasi tanpa menilai kualitas provider, lihat [batas tanggung jawab External RAG](external-rag.md#batas-tanggung-jawab-external-rag) dan [skenario penerimaan](integrations.md#skenario-penerimaan).
+
 ## Cara menambahkan dan mengintegrasikan RAG sendiri ke Atlas
 
 1. Buka [ruang Atlas](http://127.0.0.1:4141/#atlas) dan klik **+ Tambah RAG**.

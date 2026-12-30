@@ -105,5 +105,17 @@
     "query": "Retrieval Mode",
     "path": "docs/external-rag.md",
     "contains": "bukti terstruktur"
+  },
+  {
+    "id": "external-boundary",
+    "query": "Batas tanggung jawab External RAG",
+    "path": "docs/external-rag.md",
+    "contains": "Penyedia External RAG bertanggung jawab"
+  },
+  {
+    "id": "evaluation-baseline",
+    "query": "baseline pengujian RAG",
+    "path": "atlas/atlas-compass/README.md",
+    "contains": "Atlas Compass adalah baseline pengujian"
   }
 ]

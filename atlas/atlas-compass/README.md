@@ -28,6 +28,8 @@ Buka setiap rujukan untuk memeriksa nama berkas, judul, nomor baris dan isi bagi
 
 ## Evaluasi retrieval Compass
 
+Atlas Compass adalah baseline pengujian perilaku RAG Quo Vadis (retrieval, relevansi, konteks, abstention, sitasi dan generasi lokal opsional). Koleksi atau layanan tambahan menjadi subjek uji konektivitas impor/koneksi, bukan benchmark kualitas semantik RAG bawaan. Fixture kontrak tetap digunakan untuk menguji error, batas dan isolasi connector secara terkontrol.
+
 Jalankan `python3 -B -m atlas.evaluate` dari akar repositori. Pengujian memakai [kasus regresi terarah](evaluation.json) tanpa model, memeriksa sumber, isi petikan, pertanyaan lanjutan dan penolakan pertanyaan di luar cakupan. Output juga mencantumkan ukuran bukti dan waktu seleksi. Jalankan `python3 -B -m unittest -v` untuk pengujian kontrak, isolasi, sitasi dan simulasi model. Dataset kecil ini bukan benchmark akurasi umum atau penghematan token; penggunaan token nyata hanya dapat dibandingkan dengan model dan tugas yang sama.
 
 ## Cara mengaktifkan model lokal

@@ -23,12 +23,17 @@ Simpan dokumen privat dan kredensial di luar direktori `public/`. Untuk pengguna
 
 ## Skenario penerimaan
 
+Pisahkan dua jenis pengujian:
+
+- **Konektivitas:** gunakan koleksi tambahan sebagai subjek impor (Paket Atlas/Impor cepat) atau layanan independen sebagai subjek koneksi (REST, MCP, adapter; lokal atau remote). Periksa registrasi, capability, request/response, pemilihan profil dan hapus/putuskan koneksi. Catat simulasi terpisah dari layanan produksi; jangan menilai akurasi retrieval atau jawaban provider sebagai kualitas Quo Vadis.
+- **Perilaku Quo Vadis:** gunakan Atlas Compass sebagai baseline tunggal untuk pengujian retrieval, relevansi, konteks, sitasi, abstention dan generasi lokal opsional. Fixture sintetis tetap digunakan untuk validasi kontrak, security, isolation dan error handling. Provider tidak bertanggung jawab atas bug pada kontrak, connector atau pemrosesan lokal Quo Vadis.
+
 | Tahap | Uji | Hasil yang diharapkan |
 | --- | --- | --- |
 | Sekarang | Impor [contoh paket](format-rag.md). Tanyakan `hari kirim`. | Jawaban merujuk `pengiriman.md`. Jika pemilik utama dihapus dari pemetaan, impor gagal dan koleksi lama tetap dapat dipakai. |
 | Sekarang | Buka buku Atlas dan tambah RAG dari dokumen. | Profil koleksi tersedia tanpa perubahan kode dan dapat dipilih dari Main Agent. |
 | Sekarang | Tambahkan layanan RAG HTTP lokal dengan kontrak lama; coba retrieval lalu putuskan koneksi. | Profil external, ask tersedia, retrieve ditolak (422); penghapusan tidak mengubah layanan asal. |
-| Sekarang | Tambahkan fixture REST native, MCP dan adapter. | Retrieval dan jawaban sesuai capability; mode tidak didukung ditolak; respons rusak tidak dialihkan ke koleksi lain. |
+| Sekarang | Tambahkan fixture REST native, MCP dan adapter. | Request/response sesuai capability; mode tidak didukung ditolak; respons rusak atau kosong tidak dialihkan ke koleksi lain; Atlas Compass tetap dapat digunakan. |
 | Sekarang | Buka Tools lalu pilih Monitoring. Buka juga melalui kucing. | Keduanya membuka daftar domain lokal yang sama. |
 | Sekarang | Tanyakan cara menambahkan domain. | Jawaban merujuk bagian [Menambahkan domain ke monitoring](panduan.md#menambahkan-domain-ke-monitoring). |
 | Sekarang | Tanyakan isi catatan pribadi. | Jawaban membatasi diri pada dokumentasi penggunaan. |

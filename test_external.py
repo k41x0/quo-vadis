@@ -76,6 +76,11 @@ class Fixture(BaseHTTPRequestHandler):
         if payload["operation"] == "capabilities":
             return self.reply({"version":"1.0","capabilities":{"ask":self.path != "/retrieve-only",
                                                                  "retrieve":self.path != "/ask-only"}})
+        if self.path == "/empty":
+            result = {"version":"1.0","sources":[]}
+            if payload["operation"] == "ask":
+                result["answer"] = ""
+            return self.reply(result)
         if payload["operation"] == "ask":
             return self.reply({"version":"1.0","answer":"Stok Zephyr 742 unit.","sources":["REST reference"]})
         if self.path == "/invalid":
@@ -146,6 +151,45 @@ class ExternalIntegration(unittest.TestCase):
             self.assertEqual(len(server.calls), count)
             self.api("/ask",query,404)
             self.assertNotIn(ident, str(self.api()))
+
+    def test_provider_boundary_and_compass_baseline(self):
+        # A valid independent provider response is a contract result, not an
+        # Atlas retrieval-quality benchmark. No provider-side relevance check
+        # or replacement evidence from Compass is attempted.
+        with service() as server:
+            native = self.save(server, "/native", {"type":"rest"}, "Opaque provider")["id"]
+            empty = self.save(server, "/empty", {"type":"rest"}, "Empty provider")["id"]
+            invalid = self.save(server, "/invalid", {"type":"rest"}, "Invalid provider")["id"]
+            question = "Arsitektur Quo Vadis"
+            builtin = self.api()["items"][0]["id"]
+            with patch("atlas.retrieval.generate") as model:
+                before = len(server.calls)
+                baseline = self.api("/retrieve", {"id":builtin,"query":question})
+                self.assertEqual(len(server.calls), before)
+                self.assertEqual(baseline["mode"], "retrieval")
+                self.assertEqual(baseline["sources"][0]["path"], "docs/architecture.md")
+
+                external_result = self.api("/retrieve", {"id":native,"query":question})
+                self.assertEqual(external_result["mode"], "retrieval")
+                self.assertEqual(external_result["sources"][0]["evidence"], "Stok Zephyr 742 unit.")
+                self.assertEqual(external_result["sources"][0]["title"], "REST evidence")
+                self.assertIsNone(external_result["metrics"]["external_model_usage"])
+                self.assertEqual(len(server.calls), before + 1)
+
+                for route, options in (("/retrieve", {}), ("/ask", {"external_mode":"ask"})):
+                    result = self.api(route, dict(id=empty, query=question, **options))
+                    self.assertEqual(result["mode"], "insufficient")
+                    self.assertEqual(result["sources"], [])
+                self.api("/retrieve", {"id":invalid,"query":question}, 502)
+                self.assertEqual([c[1] for c in server.calls[before:]],
+                                 ["/native", "/empty", "/empty", "/invalid"])
+
+                # The independent provider failure cannot change Compass.
+                after = self.api("/retrieve", {"id":builtin,"query":question})
+                self.assertEqual(after["sources"], baseline["sources"])
+                self.assertEqual(after["snapshot_sha256"], baseline["snapshot_sha256"])
+                self.assertEqual(len(server.calls), before + 4)
+                model.assert_not_called()
 
     def test_single_capability_and_budget(self):
         with service() as server:

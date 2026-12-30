@@ -197,6 +197,26 @@
       ],
       "scope": "Allowlist HTTPS dan kredensial",
       "canonical_owner": "external-rag"
+    },
+    {
+      "concept_id": "RAG-Boundary",
+      "label": "Batas tanggung jawab External RAG",
+      "aliases": [
+        "tanggung jawab RAG",
+        "RAG-agnostic"
+      ],
+      "scope": "Tanggung jawab provider dan pemrosesan lokal Quo Vadis",
+      "canonical_owner": "external-rag"
+    },
+    {
+      "concept_id": "RAG-Evaluation",
+      "label": "Evaluasi retrieval Compass",
+      "aliases": [
+        "baseline pengujian RAG",
+        "uji perilaku RAG"
+      ],
+      "scope": "Compass untuk perilaku; koleksi tambahan untuk konektivitas",
+      "canonical_owner": "compass"
     }
   ]
 }
