@@ -75,6 +75,56 @@
       ],
       "scope": "Koleksi terdaftar hanya-baca; penambahan dan penghapusan eksplisit",
       "canonical_owner": "integrasi-rag"
+    },
+    {
+      "concept_id": "Hapus-RAG",
+      "label": "Cara hapus RAG",
+      "aliases": [
+        "hapus RAG",
+        "delete RAG"
+      ],
+      "scope": "Penghapusan koleksi pribadi",
+      "canonical_owner": "integrasi-rag"
+    },
+    {
+      "concept_id": "Batas-ZIP",
+      "label": "Batas ukuran upload ZIP",
+      "aliases": [
+        "batas ukuran ZIP",
+        "ukuran upload ZIP"
+      ],
+      "scope": "Batas berkas impor, bukan batas respons layanan",
+      "canonical_owner": "paket"
+    },
+    {
+      "concept_id": "Format-Dokumen",
+      "label": "Menambahkan dokumen PDF",
+      "aliases": [
+        "impor PDF",
+        "tambah PDF"
+      ],
+      "scope": "Dukungan format dokumen impor",
+      "canonical_owner": "integrasi-rag"
+    },
+    {
+      "concept_id": "API-Eksternal",
+      "label": "Menghubungkan RAG melalui API eksternal",
+      "aliases": [
+        "RAG API eksternal",
+        "API eksternal"
+      ],
+      "scope": "Batas dukungan alamat layanan pada versi lokal",
+      "canonical_owner": "integrasi-rag"
+    },
+    {
+      "concept_id": "Retrieval-API",
+      "label": "API retrieval Atlas",
+      "aliases": [
+        "retrieval tanpa model",
+        "ambil bukti Atlas"
+      ],
+      "scope": "Kontrak mengambil bukti tanpa membuat jawaban",
+      "canonical_owner": "integrasi-rag"
     }
   ]
 }

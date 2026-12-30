@@ -1,0 +1,13 @@
+[
+  {"id":"compass-intro","query":"Apa itu Atlas Compass?","path":"atlas/atlas-compass/README.md","contains":"RAG bawaan"},
+  {"id":"import","query":"Bagaimana cara menambahkan RAG sendiri?","path":"docs/atlas-rag.md","contains":"Tambah RAG"},
+  {"id":"no-edit","query":"Bisa edit RAG?","path":"docs/atlas-rag.md","contains":"tidak dapat diedit"},
+  {"id":"external-api","query":"Bisakah saya menghubungkan RAG melalui API eksternal?","path":"docs/atlas-rag.md","contains":"Alamat eksternal"},
+  {"id":"zip-size","query":"Apa batas ukuran upload ZIP?","path":"docs/format-rag.md","contains":"tidak menerapkan batas byte tetap"},
+  {"id":"definition","query":"Apa itu RAG?","path":"docs/atlas-rag.md","contains":"retrieval-augmented generation"},
+  {"id":"android","query":"Bagaimana cara menjalankan Quo Vadis di Android?","mode":"insufficient"},
+  {"id":"out-of-scope","query":"Apa warna planet Mars?","mode":"insufficient"},
+  {"id":"pdf","query":"Apakah saya bisa menambahkan dokumen PDF?","path":"docs/atlas-rag.md","contains":"PDF tidak didukung"},
+  {"id":"follow-up","query":"Terus gimana cara hapusnya?","previous_query":"Bagaimana cara menambah RAG?","path":"docs/atlas-rag.md","contains":"Hapus"},
+  {"id":"change-endpoint","query":"Gimana caranya memperbarui endpoint?","path":"docs/atlas-rag.md","contains":"tidak dapat diedit"}
+]

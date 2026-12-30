@@ -4,7 +4,7 @@
 
 ## Versi bawaan
 
-[Server lokal](../serve.py) menyajikan antarmuka dan melayani [koleksi Atlas](../atlas/__init__.py). Main Agent memproses perintah lokal dan mengirim pertanyaan ke koleksi terpilih melalui `POST /api/rags/ask`.
+[Server lokal](../serve.py) menyajikan antarmuka dan melayani [koleksi Atlas](../atlas/__init__.py). Main Agent memproses perintah lokal dan mengirim pertanyaan ke koleksi terpilih melalui `POST /api/rags/ask`. Untuk klien yang hanya memerlukan bukti lokal, `POST /api/rags/retrieve` tidak memanggil model. Layanan terhubung tetap menggunakan kontrak jawaban, bukan retrieval; lihat [kontrak](atlas-rag.md#api-retrieval-atlas).
 
 ## Atlas Compass
 

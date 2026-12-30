@@ -40,6 +40,31 @@
       "concept_id": "Edit-RAG",
       "target_id": "integrasi-rag",
       "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Hapus-RAG",
+      "target_id": "integrasi-rag",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Batas-ZIP",
+      "target_id": "paket",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Format-Dokumen",
+      "target_id": "integrasi-rag",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "API-Eksternal",
+      "target_id": "integrasi-rag",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Retrieval-API",
+      "target_id": "integrasi-rag",
+      "role": "canonical-owner"
     }
   ]
 }

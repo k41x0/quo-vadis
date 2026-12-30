@@ -75,6 +75,21 @@ class LocalWorkspace(unittest.TestCase):
         with patch("atlas.retrieval.load_index", side_effect=OSError):
             self.request(path, 503, "POST", body=body)
 
+    @patch.dict("os.environ", QV_COMPASS_MODEL="test")
+    def test_retrieve_compass_handler_does_not_call_model(self):
+        path = "/api/rags/retrieve"
+        body = json.dumps({"id":"atlas-compass","query":"Apa itu Atlas Compass?"}).encode()
+        with patch("atlas.retrieval.generate") as model:
+            result = json.loads(self.request(path, 200, "POST", body=body))
+            self.assertEqual(result["mode"], "retrieval")
+            self.assertNotIn("answer", result)
+            self.assertEqual(result["sources"][0]["path"], "atlas/atlas-compass/README.md")
+            model.assert_not_called()
+        self.request(path, 403, "POST", body=body, origin="http://other")
+        self.request(path, 403, "POST", body=body, host="example.org")
+        self.request(path, 415, "POST", body=body, mime="text/plain")
+        self.request(path, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

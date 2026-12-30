@@ -19,7 +19,7 @@ MODULE_ASSETS = {"/atlas/ui.js": ROOT / "atlas/ui.js", "/tools/desktop.js": ROOT
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
         ".svg": "image/svg+xml", ".png": "image/png"}
 IMPORT_ROUTES = {"/api/rags/inspect", "/api/rags/save"}
-RAG_ROUTES = IMPORT_ROUTES | {"/api/rags/delete", "/api/rags/ask", "/api/atlas-compass"}
+RAG_ROUTES = IMPORT_ROUTES | {"/api/rags/delete", "/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"}
 
 
 class LocalUI(BaseHTTPRequestHandler):
@@ -82,7 +82,8 @@ class LocalUI(BaseHTTPRequestHandler):
             return self.send_error(415)
         try:
             size = int(self.headers.get("Content-Length", 0))
-            if size <= 0 or (not importing and size > 4096):
+            request_limit = 16384 if self.path in {"/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"} else 4096
+            if size <= 0 or (not importing and size > request_limit):
                 return self.json_reply({"error": "Periksa ukuran permintaan."}, 400)
             if mime == "application/zip":
                 # Legacy ZIP edit headers must not silently create a new collection.
@@ -128,7 +129,10 @@ class LocalUI(BaseHTTPRequestHandler):
                     if not builtin:
                         raise atlas.AtlasError("Atlas Compass tidak terpasang.", 404)
                     ident = builtin["id"]
-                result = atlas.ask(ident, query, port, data.get("revision"))
+                previous = atlas.text(data["previous_query"], 500, "pertanyaan sebelumnya") if "previous_query" in data else None
+                result = atlas.ask(ident, query, port, data.get("revision"), previous_query=previous,
+                                   budget=data.get("context_budget_chars", atlas.MAX_CONTEXT_CHARS),
+                                   retrieval_only=self.path == "/api/rags/retrieve")
         except atlas.package.InvalidPackage as error:
             return self.json_reply({"error": str(error)}, 400)
         except atlas.AtlasError as error:

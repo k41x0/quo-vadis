@@ -247,7 +247,14 @@ const modeLabels={
 
 function renderMessage({text,cls='reply',result}) {
   const bubble=element('div','',cls);
-  if(result) bubble.append(element('small',modeLabels[result.mode],'answer-mode'));
+  if(result) {
+    bubble.append(element('small',modeLabels[result.mode],'answer-mode'));
+    if(result.effective_query)bubble.append(element('small','Konteks pertanyaan: '+result.effective_query,'answer-mode'));
+    if(result.metrics?.generation_attempted && result.metrics.model_usage) {
+      const {prompt_tokens,completion_tokens}=result.metrics.model_usage;
+      bubble.append(element('small','Token model: '+prompt_tokens+' masuk · '+completion_tokens+' keluar','answer-mode'));
+    }
+  }
   bubble.append(document.createTextNode(text));
   result?.sources.forEach((source,i)=>{
     if(!source.excerpt) {
@@ -346,7 +353,11 @@ function showAgent() {
     try {
       if(!session.rag.id)await refreshRags();
       if(!session.rag.id)throw new Error('Pilih atau tambahkan RAG di rak Atlas.');
-      const result=await atlasRequest('/ask',{id:session.rag.id,revision:session.rag.revision,query});
+      const request={id:session.rag.id,revision:session.rag.revision,query};
+      if(session.rag.kind!=='service' && session.lastQuery)request.previous_query=session.lastQuery;
+      const result=await atlasRequest('/ask',request);
+      if(session.rag.kind!=='service' && ['extract','model','fallback'].includes(result.mode))session.lastQuery=(result.effective_query || query).slice(0,500);
+      else if(session.rag.kind!=='service')session.lastQuery=null;
       pending.remove();
       message(result.answer,'reply',result,session);
     } catch(error) {

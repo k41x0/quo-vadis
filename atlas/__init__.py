@@ -9,7 +9,8 @@ from uuid import uuid4
 
 from . import package
 from .package import MAX_FILES
-from .retrieval import ask_compass, ask_documents, ask_package, build_index, compass_config, sections
+from .retrieval import (MAX_CONTEXT_CHARS, MIN_CONTEXT_CHARS, ask_compass, ask_documents,
+                        ask_package, build_index, compass_config, sections)
 
 DATABASE = Path(__file__).resolve().parents[1] / ".quo-vadis" / "atlas.sqlite3"
 
@@ -204,23 +205,29 @@ def ask_service(endpoint, query, server_port):
     return {"mode": "service", "answer": answer.strip(), "sources": [{"title": s} for s in sources]}
 
 
-def ask(ident, query, server_port, revision=None):
+def ask(ident, query, server_port, revision=None, previous_query=None,
+        budget=MAX_CONTEXT_CHARS, retrieval_only=False):
+    if type(budget) is not int or not MIN_CONTEXT_CHARS <= budget <= MAX_CONTEXT_CHARS:
+        raise AtlasError(f"Batas konteks harus {MIN_CONTEXT_CHARS}–{MAX_CONTEXT_CHARS} karakter.")
+    options = dict(previous_query=previous_query, budget=budget, retrieval_only=retrieval_only)
     builtin = compass_config()
     if builtin and ident == builtin["id"]:
-        return ask_compass(query)
+        return ask_compass(query, **options)
     with database() as db:
         db.execute("BEGIN")
         item = lookup(db, ident, revision)
         record = db.execute("SELECT * FROM packages WHERE collection_id=?", (ident,)).fetchone()
     if item["kind"] == "service":
+        if retrieval_only:
+            raise AtlasError("Layanan ini hanya menyediakan jawaban, bukan bukti retrieval terstruktur.", 422)
         return ask_service(item["endpoint"], query, server_port)
     documents = json.loads(item["documents"])
     if record:
         meta = json.loads(record["metadata"])
         if package.snapshot(meta, documents) != record["snapshot"]:
             raise AtlasError("Isi koleksi berubah di luar Atlas. Impor ulang paket.", 503)
-        return ask_package(query, meta, documents, record["snapshot"], quick=item["kind"] == "documents")
+        return ask_package(query, meta, documents, record["snapshot"], quick=item["kind"] == "documents", **options)
     if item["kind"] != "documents":
         raise AtlasError("Metadata paket hilang. Impor ulang paket.", 503)
     # Existing local documents from before the package format stay readable.
-    return ask_documents(query, build_index(tuple(documents.items())))
+    return ask_documents(query, build_index(tuple(documents.items())), **options)

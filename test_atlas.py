@@ -70,6 +70,37 @@ class AtlasCatalogue(unittest.TestCase):
         self.assertNotIn("715", result["answer"])
         self.assertIn("941", result["answer"])
 
+    def test_retrieve_without_generation_budget_and_isolation(self):
+        saved = self.api("/save", self.docs)
+        other = self.api("/save", dict(self.docs, name="Gudang",
+                                       files=[{"name":"mesin.md","text":"# Mesin\nProduksi Zolara 941 unit."}]))
+        question = {"id": saved["id"], "query": "Produksi Zolara"}
+        with patch.dict("os.environ", QV_COMPASS_MODEL="test"), patch("atlas.retrieval.generate") as model:
+            result = self.api("/retrieve", dict(question, context_budget_chars=500))
+            model.assert_not_called()
+        self.assertEqual(result["mode"], "retrieval")
+        self.assertNotIn("answer", result)
+        self.assertIn("715", result["sources"][0]["evidence"])
+        self.assertNotIn("941", json.dumps(result))
+        self.assertEqual(result["metrics"]["model_usage"]["total_tokens"], 0)
+        self.assertFalse(result["metrics"]["generation_attempted"])
+        self.assertLessEqual(result["metrics"]["evidence_chars"], 500)
+        self.assertEqual(result["snapshot_sha256"], saved["items"][1]["package"]["snapshot_sha256"])
+        for invalid in [499, 6001, True, "1000", None]:
+            self.api("/retrieve", dict(question, context_budget_chars=invalid), 400)
+        self.assertIn("941", self.api("/retrieve", dict(question, id=other["id"]))["sources"][0]["evidence"])
+        self.assertEqual(self.api("/retrieve", dict(question, id=self.builtin["id"]))["mode"], "insufficient")
+        self.api("/retrieve", dict(question, previous_query=[]), 400)
+
+    def test_context_budget_can_abstain_without_replacing_best_evidence(self):
+        text = "# Informasi Zolara\n" + "Zolara tersedia. " * 90
+        saved = self.api("/save", dict(self.docs, files=[{"name":"long.md","text":text}]))
+        result = self.api("/retrieve", {"id":saved["id"],"query":"Zolara tersedia","context_budget_chars":500})
+        self.assertEqual(result["mode"], "insufficient")
+        self.assertTrue(result["metrics"]["budget_limited"])
+        self.assertEqual(result["sources"], [])
+        self.assertEqual(result["metrics"]["evidence_chars"], 0)
+
     def test_long_plain_text_returns_a_bounded_passage(self):
         plain = "Stok bahan baku tersedia.\n" * 420 + "Daya panel Xalara 420 watt."
         saved = self.api("/save", dict(self.docs, files=[{"name":"daya.txt", "text":plain}]))
@@ -116,6 +147,7 @@ class AtlasCatalogue(unittest.TestCase):
     @patch("atlas.HTTPConnection")
     def test_service_queries_only_the_selected_endpoint(self, connection):
         saved = self.api("/save", self.service)
+        self.api("/retrieve", {"id": saved["id"], "query":"stok"},422)
         connection.assert_not_called()
         question = {"query":"Ada stok?", "id":saved["id"], "revision":1}
         response = connection.return_value.getresponse.return_value
@@ -214,6 +246,20 @@ class AtlasCatalogue(unittest.TestCase):
         self.assertIn("Selasa", first["answer"])
         self.assertNotIn("Minggu", first["answer"])
         self.assertIn("Minggu", self.api("/ask", {"id": ident, "query": "GC-002"})["answer"])
+
+    def test_qualified_concept_can_return_relevant_supporting_evidence(self):
+        files = template()
+        manifest, concepts, mappings = (files[p] for p in atlas.package.FILES)
+        manifest["resources"].append(dict(resource_id="libur", path="resources/libur.md", title="Libur"))
+        files["resources/libur.md"] = "# Pengecualian jadwal pengiriman\nJadwal pengiriman saat libur khusus Rabu."
+        mappings["mappings"].append(dict(concept_id="GC-001", target_id="libur", role="supporting"))
+        ident = self.api("/save", {"kind":"package","archive":archive(files)})["id"]
+        bare = self.api("/retrieve", {"id":ident,"query":"GC-001"})
+        self.assertEqual([s["resource_id"] for s in bare["sources"]], ["pengiriman"])
+        qualified = self.api("/retrieve", {"id":ident,"query":"Jadwal pengiriman saat libur"})
+        self.assertEqual(qualified["concept_id"], "GC-001")
+        self.assertEqual([s["resource_id"] for s in qualified["sources"]], ["pengiriman","libur"])
+        self.assertIn("Rabu", qualified["sources"][1]["evidence"])
 
     def test_reject_invalid_archives_without_writing(self):
         doc = "resources/pengiriman.md"

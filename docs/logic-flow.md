@@ -21,10 +21,10 @@ Fungsi `run` di [app.js](../public/app.js) memeriksa perintah seperti `panduan` 
 
 ## Alur kerja dan pertanyaan Atlas Compass
 
-1. Main Agent mengirim satu pertanyaan dan ID Atlas Compass melalui `POST /api/rags/ask`. Server memeriksa alamat host, asal permintaan, tipe data dan panjang pertanyaan.
+1. Main Agent mengirim satu pertanyaan dan ID Atlas Compass (serta satu pertanyaan sebelumnya bila tersedia di sesi koleksi yang sama) melalui `POST /api/rags/ask`. Server memeriksa alamat host, asal permintaan, tipe data dan panjang pertanyaan.
 2. [Mesin pencarian](../atlas/retrieval.py) membaca sumber dari [manifest Compass](../atlas/atlas-compass/manifest.json). Ia mencocokkan konsep lalu mencari hingga tiga petikan berdasarkan judul dan isi.
 3. Tanpa bukti yang cukup, proses berhenti. Jika model lokal diaktifkan, model menerima pertanyaan dan bagian terpilih. Tanpa model, pengguna mendapat petikan panduan.
-4. Server mengembalikan jawaban, mode dan rujukan. Buka rujukan untuk melihat berkas, bagian, rentang baris dan teks sumber.
+4. Server mengembalikan jawaban, mode, rujukan dan metrik seleksi bukti; statistik token hanya tersedia jika model melaporkannya. Klien juga dapat menggunakan endpoint `/api/rags/retrieve` untuk memperoleh bukti tanpa jawaban generatif. Buka rujukan untuk melihat berkas, bagian, rentang baris dan teks sumber.
 
 ## Alur kerja monitoring dan catatan
 

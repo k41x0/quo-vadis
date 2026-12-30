@@ -26,6 +26,8 @@ resources/
 | `knowledge/concept-mappings.json` | 1 | 1–5.000 relasi dari konsep ke dokumen. |
 | `resources/<nama>.md` | 1–20 | Teks yang boleh dikutip. Satu berkas bisa menjadi pemilik beberapa konsep. |
 
+### Batas ukuran upload ZIP
+
 Versi lokal saat ini tidak menerapkan batas byte tetap pada berkas ZIP, JSON atau Markdown. Jumlah berkas dan aturan struktur tetap berlaku; kapasitas praktis bergantung pada RAM dan disk. Impor hanya dari sumber tepercaya. Gunakan kompresi Deflate atau tanpa kompresi. Hanya dua entri folder kosong `knowledge/` dan `resources/` yang boleh ikut. Hapus berkas tersembunyi, indeks hasil build, symlink, enkripsi dan jalur ganda.
 
 ## Variabel wajib untuk RAG
@@ -95,7 +97,7 @@ Setiap `concept_id` harus ada di daftar konsep. Setiap `target_id` harus cocok d
 | Nilai `role` | Arti |
 | --- | --- |
 | `canonical-owner` | Wajib tepat satu per konsep. `target_id` harus sama dengan `canonical_owner`. |
-| `supporting` | Sumber pendukung opsional. API memberi daftar ID pendukung saat konsep cocok. |
+| `supporting` | Sumber pendukung opsional. API memberi daftar ID pendukung saat konsep cocok; pertanyaan berkualifikasi dapat mengambil petikan pendukung bila relevan. |
 | `cross-reference` | Rujukan silang opsional. Relasi ini tidak memberikan kewenangan sebagai pemilik utama. |
 
 Untuk menambah sumber kedua yang menjelaskan pengecualian pengiriman, buat `resources/libur.md`, daftarkan sebagai `libur` di manifest lalu tambahkan `{"concept_id":"GC-001","target_id":"libur","role":"supporting"}` ke `mappings`. Tambahkan konsep baru jika dokumen itu juga menjawab topik tersendiri.
@@ -123,7 +125,7 @@ Buka **Atlas → + Tambah RAG → Paket Atlas**. Pilih ZIP dan periksa pratinjau
 
 ## Pencarian, integritas dan revisi sumber
 
-Atlas memeriksa struktur dan isi sebelum menyimpan. Server membentuk indeks ID dan label serta indeks teks di memori sesuai kebutuhan. ID persis didahulukan, lalu label atau alias setelah normalisasi Unicode, kapitalisasi dan spasi. Kecocokan tunggal membatasi bukti ke pemilik utama. Pertanyaan bebas menggunakan pencarian kata di seluruh sumber koleksi aktif. Periksa sumber sebelum memakai hasilnya.
+Atlas memeriksa struktur dan isi sebelum menyimpan. Server membentuk indeks ID dan label serta indeks teks di memori sesuai kebutuhan. ID persis didahulukan, lalu label atau alias setelah normalisasi Unicode, kapitalisasi dan spasi. Kecocokan ID atau alias persis membatasi bukti ke pemilik utama. Untuk pertanyaan berkualifikasi, label atau alias beberapa kata dengan relasi supporting dapat mengarahkan pencarian ke pemilik utama dan sumber pendukung yang relevan. Pertanyaan bebas menggunakan pencarian kata di seluruh sumber koleksi aktif. Periksa sumber sebelum memakai hasilnya.
 
 Server menghitung `snapshot_sha256` dari daftar jalur dan SHA-256 setiap berkas. JSON memakai UTF-8 dengan kunci terurut tanpa spasi pemisah. Markdown memakai byte asli. Urutan entri ZIP, waktu dan kompresi tidak mengubah hasil. Sidik jari mendeteksi perubahan isi tanpa membuktikan identitas penerbit.
 

@@ -51,6 +51,29 @@ class Documentation(unittest.TestCase):
                 self.assertRegex(result["snapshot_sha256"], r"^[a-f0-9]{64}$")
                 self.assertNotIn("Koleksi → Ubah", result["answer"])
 
+    def test_focused_retrieval_evaluation(self):
+        cases = json.loads((compass.ROOT/"atlas/atlas-compass/evaluation.json").read_text())
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                result = compass.ask_compass(case["query"], case.get("previous_query"))
+                if "mode" in case:
+                    self.assertEqual(result["mode"], case["mode"])
+                else:
+                    self.assertEqual(result["mode"], "extract")
+                    self.assertEqual(result["sources"][0]["path"], case["path"])
+                    self.assertIn(case["contains"].casefold(), result["answer"].casefold())
+
+    def test_follow_up_context_is_bounded_and_not_applied_to_new_topic(self):
+        query = "Terus gimana cara hapusnya?"
+        self.assertEqual(compass.ask_compass(query)["mode"], "insufficient")
+        result = compass.ask_compass(query, previous_query="Bagaimana cara menambah RAG?")
+        self.assertEqual(result["effective_query"], "hapus rag")
+        self.assertIn("Hapus", result["answer"])
+        fresh = compass.ask_compass("Apa warna planet Mars?", previous_query="Bagaimana cara menambah RAG?")
+        self.assertEqual(fresh["mode"], "insufficient")
+        self.assertNotIn("effective_query", fresh)
+        self.assertNotIn("effective_query", compass.ask_compass("Caranya hapus RAG?", previous_query="Integrasi tool"))
+
     def test_two_topics_keep_separate_citations(self):
         for query, files in [
             ("Arsitektur dan logic flow Quo Vadis", ["architecture.md", "logic-flow.md"]),
@@ -97,10 +120,15 @@ class LocalGenerator(unittest.TestCase):
         response.status = 200
         for answer, mode in [("Gunakan server Python [1]", "model"),
                              ("TIDAK_CUKUP", "insufficient"),
-                             ("Tidak ada rujukan", "fallback"), ("Rujukan keliru [9]", "fallback")]:
-            response.read.return_value = json.dumps({"choices": [{"message": {"content": answer}}]}).encode()
+                             ("Tidak ada rujukan", "fallback"), ("Rujukan keliru [9]", "fallback"),
+                             ("Cuaca luar angkasa [1]", "fallback"), ("Server Python port 99999 [1]", "fallback"),
+                             ("Server Python [1]\nTidak ada sitasi", "fallback"), ("", "fallback")]:
+            response.read.return_value = json.dumps({"choices": [{"message": {"content": answer}}],
+                                                   "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}}).encode()
             result = compass.ask_compass("Arsitektur Quo Vadis")
             self.assertEqual(result["mode"], mode)
+            self.assertTrue(result["metrics"]["generation_attempted"])
+            self.assertEqual(result["metrics"]["model_usage"]["total_tokens"], 15)
             if mode == "model":
                 self.assertEqual(result["answer"], answer)
             elif mode == "fallback":
@@ -110,14 +138,17 @@ class LocalGenerator(unittest.TestCase):
         connection.assert_called_with("127.0.0.1", 11434, timeout=15)
         payload = json.loads(connection.return_value.request.call_args.args[2])
         context, question = payload["messages"]
-        self.assertIn("[1] Arsitektur Quo Vadis", context["content"])
-        self.assertIn("Server Python", context["content"])
-        self.assertEqual(question["content"], "Arsitektur Quo Vadis")
+        self.assertNotIn("Server Python", context["content"])
+        data = json.loads(question["content"])
+        self.assertIn("[1] Arsitektur Quo Vadis", data["evidence"])
+        self.assertIn("Server Python", data["evidence"])
+        self.assertEqual(data["question"], "Arsitektur Quo Vadis")
 
     def test_unavailable_model(self, connection):
         connection.return_value.request.side_effect = TimeoutError
         result = compass.ask_compass("Jelaskan logic flow")
         self.assertEqual(result["mode"], "fallback")
+        self.assertIsNone(result["metrics"]["model_usage"])
         self.assertIn("switchRoom", result["answer"])
         connection.return_value.close.assert_called_once()
 

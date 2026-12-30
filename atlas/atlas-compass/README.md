@@ -18,9 +18,17 @@ Untuk menambah rujukan pada panduan bawaan, daftarkan jalur Markdown di `resourc
 
 ## Pencarian, jawaban dan sitasi
 
-Atlas Compass mendahulukan ID, label atau alias yang cocok persis. Jika ada beberapa konsep yang cocok, ketik ID yang sesuai. Untuk pertanyaan bebas, Compass mencocokkan kata dalam pertanyaan dengan judul dan isi bagian dokumen. Judul mendapat bobot lebih besar. Blok kode tidak dipakai untuk pemeringkatan. Mode **Petikan sumber** memilih teks dari sumber yang paling sesuai. Mode **Model lokal** menggunakan kutipan terpilih sebagai konteks untuk menyusun jawaban. Nomor dalam kurung siku merujuk ke sumber di bawah jawaban.
+Atlas Compass mendahulukan ID, label atau alias yang cocok persis. Jika ada beberapa konsep yang cocok, ketik ID yang sesuai. Untuk pertanyaan bebas, Compass mencocokkan kata dalam pertanyaan dengan judul dan isi bagian dokumen serta memberi bobot tambahan pada cakupan kata yang cocok. Judul mendapat bobot lebih besar. Untuk label/alias beberapa kata dengan qualifier dan relasi supporting, Compass dapat menambahkan bukti pendukung yang relevan setelah pemilik utama; alias/ID persis tetap hanya merujuk pemilik utama. Blok kode tidak dipakai untuk pemeringkatan. Mode **Petikan sumber** memilih teks dari sumber yang paling sesuai. Mode **Model lokal** menggunakan kutipan terpilih sebagai konteks untuk menyusun jawaban. Nomor dalam kurung siku merujuk ke sumber di bawah jawaban. Data bukti dikirim terpisah dari instruksi sistem; jawaban model diperiksa untuk sitasi setiap klaim, kecocokan kata dengan sumber yang dikutip dan angka dalam bukti. Pemeriksaan tersebut bersifat heuristik, bukan jaminan kesimpulan benar.
 
 Buka setiap rujukan untuk memeriksa nama berkas, judul, nomor baris dan isi bagian saat pertanyaan diajukan. Periksa dukungan sumber sebelum mengikuti saran model. Bila bukti kurang, gunakan kata yang lebih spesifik, misalnya “integrasi tool CLI” atau “alur pertanyaan Atlas Compass”.
+
+## Retrieval tanpa model dan konteks pertanyaan
+
+`POST /api/rags/retrieve` mengembalikan bukti terstruktur tanpa memanggil LLM. Mode tanya jawab tetap memakai `POST /api/rags/ask`. Untuk pertanyaan lanjutan singkat, Main Agent dapat menyertakan satu pertanyaan terakhir yang berhasil dari koleksi yang sama; tidak mengirim riwayat penuh atau meneruskan konteks ke layanan RAG terhubung. Lihat [kontrak retrieval lokal](../../docs/atlas-rag.md#api-retrieval-atlas).
+
+## Evaluasi retrieval Compass
+
+Jalankan `python3 -B -m atlas.evaluate` dari akar repositori. Pengujian memakai [kasus regresi terarah](evaluation.json) tanpa model, memeriksa sumber, isi petikan, pertanyaan lanjutan dan penolakan pertanyaan di luar cakupan. Output juga mencantumkan ukuran bukti dan waktu seleksi. Jalankan `python3 -B -m unittest -v` untuk pengujian kontrak, isolasi, sitasi dan simulasi model. Dataset kecil ini bukan benchmark akurasi umum atau penghematan token; penggunaan token nyata hanya dapat dibandingkan dengan model dan tugas yang sama.
 
 ## Cara mengaktifkan model lokal
 

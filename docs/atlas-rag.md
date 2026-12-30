@@ -32,9 +32,23 @@ Pengiriman pesanan dilakukan setiap Selasa pukul 09.00.
 
 Impor membuat salinan dokumen. Perubahan pada berkas asli tidak otomatis terbaca; daftarkan koleksi baru bila diperlukan. Secara bawaan kamu mendapat petikan dari dokumen terpilih. Jika [model lokal](../atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal) sudah diaktifkan, model menerima pertanyaan dan bukti dari koleksi terpilih untuk menyusun jawaban.
 
+### Menambahkan dokumen PDF
+
+PDF tidak didukung langsung oleh impor cepat versi saat ini. Konversikan dokumen menjadi Markdown atau teks UTF-8 di luar Quo Vadis terlebih dahulu.
+
 ## Sambungkan layanan RAG lokal
 
 Untuk menambah layanan baru, pilih **Layanan lokal** dan isi alamat lengkap endpoint layananmu, misalnya `http://127.0.0.1:9000/ask`. Layanan harus berjalan di mesin server Quo Vadis. Gunakan HTTP, host `127.0.0.1` atau `localhost`, port 1024–65535 selain port Quo Vadis, dan jalur tanpa parameter. Alamat eksternal, kredensial di URL dan pengalihan tidak didukung. Endpoint RAG yang telah terdaftar tidak dapat diedit; buat koleksi layanan baru bila alamat berubah.
+
+### Menghubungkan RAG melalui API eksternal
+
+Alamat eksternal belum didukung. API RAG yang dapat disambungkan saat ini hanya layanan HTTP pada mesin server Quo Vadis (localhost atau 127.0.0.1). Tidak ada akses otomatis ke API cloud atau penyedia luar.
+
+### Memperbarui endpoint RAG
+
+Endpoint koleksi RAG yang telah terdaftar tidak dapat diedit. Daftarkan koleksi layanan baru melalui menu Tambah RAG bila alamat berubah; hapus koleksi lama secara eksplisit jika tidak dibutuhkan.
+
+### Kontrak layanan lokal
 
 Saat menyimpan, Atlas memeriksa format alamat. Saat kamu bertanya, server mengirim satu permintaan POST JSON ke alamat itu. Layanan menerima pertanyaan seperti berikut.
 
@@ -58,7 +72,19 @@ Buka **Atlas → Koleksi** atau klik nama sumber di kanan atas Main Agent. Pilih
 
 RAG terdaftar tidak dapat diedit di Quo Vadis, termasuk isi paket, dokumen, nama, deskripsi dan alamat layanan pada versi lokal ini. Tidak ada operasi update di UI atau API. Pengguna dapat membuat koleksi baru dengan nama dan ID paket unik atau menghapus koleksi lama secara eksplisit sebelum mendaftarkan ulang. Simpan berkas sumber dan siapkan serta periksa versi baru terlebih dahulu; penghapusan tidak dapat dibatalkan lewat UI. Layanan eksternal tetap mengelola datanya sendiri; Quo Vadis tidak menjamin isi layanan tidak berubah.
 
+### Cara hapus RAG
+
 **Hapus** meminta konfirmasi lalu menghapus koleksi dari penyimpanan Quo Vadis. Berkas asli dan proses layanan tetap ada. Atlas Compass tidak dapat diedit atau dihapus oleh pengguna lewat Atlas; perubahan dokumentasi bawaan adalah tanggung jawab pengembang proyek.
+
+## API retrieval Atlas
+
+Untuk mengambil bukti tanpa LLM dari koleksi dokumen, Paket Atlas atau Atlas Compass yang sudah terdaftar, kirim JSON ke `POST /api/rags/retrieve` dengan `id` koleksi aktif dari `GET /api/rags`, `query` (maksimum 500 karakter), dan opsional `revision`, `previous_query` (maksimum 500 karakter), serta `context_budget_chars` (500–6.000, bawaan 6.000).
+
+Hasil mempunyai `mode` bernilai `retrieval`, `ambiguous`, atau `insufficient`; `sources` memuat petikan asli, lokasi sumber dan `evidence` (teks yang dipilih untuk konteks). Metadata paket menyertakan revisi sumber, ID dan hash snapshot jika tersedia. Tidak ada jawaban generatif atau permintaan model pada jalur ini. ID hanya mengakses satu koleksi. Jika konsep ambigu, hasil menyertakan pilihan ID. Jika sumber tidak cukup atau tidak muat dalam batas konteks, hasil tidak mengklaim bukti. `metrics.budget_limited` menunjukkan apakah kandidat tidak muat.
+
+`POST /api/rags/ask` tetap memberikan jawaban; kedua endpoint lokal memakai pipeline pemilihan bukti yang sama. Untuk pertanyaan seperti “terus gimana cara hapusnya?”, kirim satu pertanyaan sebelumnya dari koleksi yang sama; sistem dapat mengembalikan `effective_query` bila konteks singkat dipakai. Pertanyaan baru yang menyebut topik sendiri tidak digabung secara otomatis. Riwayat lengkap tidak dikirim. Layanan RAG lokal yang terhubung hanya mendukung jawaban, sehingga endpoint retrieve menolaknya (HTTP 422) tanpa menghubungi layanan tersebut.
+
+Batas konteks menggunakan jumlah karakter teks bukti terformat, bukan token model. Hasil menyertakan `metrics`: karakter bukti terpilih, batas karakter, jumlah passage, indikator batas, waktu seleksi lokal (ms), apakah model dipanggil dan `model_usage` jika tersedia. Jika tidak ada panggilan model token bernilai nol; jika model dipanggil tetapi tidak memberikan statistik valid, penggunaan token bernilai null. Karakter koleksi dapat menjadi pembanding ukuran, bukan bukti penghematan token.
 
 ## Penyimpanan dan akses
 
