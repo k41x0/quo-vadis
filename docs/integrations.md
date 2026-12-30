@@ -1,12 +1,14 @@
 # Integrasi dan skenario penerimaan
 
+> Status: dokumen ini menjelaskan implementasi saat ini. Kebijakan produk terbaru tidak mengizinkan edit RAG. Mekanisme Ubah/penggantian yang masih dijelaskan merupakan perilaku lama yang menunggu rekonsiliasi, bukan kebijakan yang disetujui. Batas perubahan metadata dan konfigurasi koneksi belum ditetapkan.
+
 ## Versi bawaan
 
 [Server lokal](../serve.py) menyajikan antarmuka dan melayani [koleksi Atlas](../atlas/__init__.py). Main Agent memproses perintah lokal dan mengirim pertanyaan ke koleksi terpilih melalui `POST /api/rags/ask`.
 
 ## Atlas Compass
 
-Sesuai [QV-007](../GOVERNANCE.md), [Atlas Compass](../atlas/atlas-compass/README.md) menjadi satu-satunya RAG bawaan. Lihat [alur kerja](logic-flow.md) untuk pembagian tanggung jawab browser, server dan layanan model opsional.
+Sesuai keputusan QV-007, [Atlas Compass](../atlas/atlas-compass/README.md) menjadi satu-satunya RAG bawaan. Lihat [alur kerja](logic-flow.md) untuk pembagian tanggung jawab browser, server dan layanan model opsional.
 
 [UI Atlas](../atlas/ui.js) membaca profil lewat `GET /api/rags`. Formulir menyimpan atau memperbarui koleksi lewat `POST /api/rags/save`. `POST /api/rags/delete` menghapus koleksi pengguna. Server menentukan sumber dari ID yang terdaftar. Klien tidak bisa memilih lokasi berkas pada server.
 

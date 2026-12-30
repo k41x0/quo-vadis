@@ -1,5 +1,7 @@
 # Format paket Atlas
 
+> Status: dokumen ini menjelaskan implementasi saat ini. Kebijakan produk terbaru tidak mengizinkan edit RAG. Mekanisme Ubah/penggantian yang masih dijelaskan merupakan perilaku lama yang menunggu rekonsiliasi, bukan kebijakan yang disetujui. Batas perubahan metadata dan konfigurasi koneksi belum ditetapkan.
+
 ## Format paket Atlas untuk RAG sendiri
 
 Unggah satu ZIP berisi **4–23 berkas UTF-8**. Tiga berkas JSON wajib mendeskripsikan koleksi, konsep dan relasinya. Tambahkan 1–20 sumber Markdown sebagai bukti jawaban. Isi `schema_version` dengan string `"1.0.0"` pada ketiga JSON. Atlas membuat indeks dan menghitung SHA-256 sendiri.

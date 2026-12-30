@@ -2,7 +2,7 @@
 
 **[Panduan penggunaan Quo Vadis](docs/panduan.md)** · [Hubungkan RAG ke Atlas](docs/atlas-rag.md) · [Tambahkan tool ke K41 OS](docs/tools.md)
 
-Quo Vadis adalah workspace web lokal untuk ekosistem k41. Pilih karakter atau objek di kantor pixel art, gunakan dock, atau tekan tombol angka 1–5. Di layar kecil, geser kantor untuk melihat meja lain. Tekan `?` untuk melihat pintasan.
+Quo Vadis adalah workspace AI independen untuk pengguna umum, dibangun di atas fondasi ekosistem k41. Versi saat ini berjalan lokal. Pilih karakter atau objek di kantor pixel art, gunakan dock, atau tekan tombol angka 1–5. Di layar kecil, geser kantor untuk melihat meja lain. Tekan `?` untuk melihat pintasan.
 
 Buka **Atlas → buku Atlas → Tanya Atlas Compass** untuk bertanya tentang Quo Vadis. Pilih **Tools** untuk membuka Monitoring, Catatan, atau Aktivitas. Tekan `Esc` untuk menutup panel atau kembali ke kantor. Pengaturan **Kurangi animasi** melewati transisi kamera.
 
@@ -33,7 +33,7 @@ Tanpa Python, buka [public/index.html](public/index.html) langsung di browser. P
 
 Buka **Main Agent** dan tanyakan “Bagaimana cara integrasi RAG sendiri?” atau pilih salah satu dari empat topik. Buka rujukan untuk melihat sumber beserta nomor barisnya. Perintah lokal seperti `catatan` tetap membuka panel secara langsung.
 
-[Atlas Compass](atlas/atlas-compass/README.md) memakai profil koleksi dan enam panduan umum yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Aplikasi desktop berada di [tools/](tools/). Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel.
+[Atlas Compass](atlas/atlas-compass/README.md) memakai profil koleksi dan tujuh sumber dokumentasi yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Aplikasi desktop berada di [tools/](tools/). Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel.
 
 ## Tambahkan RAG sendiri
 
@@ -61,9 +61,13 @@ Jalankan `python3 -B -m unittest -v` untuk menguji aset publik, panduan bawaan d
 
 ## Dokumentasi
 
-- [Governance](GOVERNANCE.md) mencatat keputusan dan pemilik setiap tanggung jawab.
+- Keputusan governance dikelola secara terpusat oleh pemilik proyek di k41-core; repositori ini mendokumentasikan implementasi dan kontrak teknis.
 - [Rancangan sistem](docs/architecture.md) membahas alur kerja, pilihan teknologi dan keputusan yang masih terbuka.
 - [Alur kerja](docs/logic-flow.md) memetakan jalur interaksi, pertanyaan dan penyimpanan data.
 - [Integrasi dan skenario penerimaan](docs/integrations.md) menjelaskan cakupan Atlas Compass dan cara menguji integrasi opsional.
 - [Aset visual](docs/assets.md) mencatat ilustrasi ruang Main Agent dan prompt pembuatannya.
 - [Lisensi](LICENSE) menggunakan GNU GPL versi 3.
+
+## Arah produk dan status
+
+Target produk mencakup Docs/Atlas Compass, RAG pengguna, agent/sub-agent lintas penyedia, Tools dan Monitoring. Penggunaan lokal direkomendasikan; server/online, Docker, Podman dan aplikasi Android merupakan target, bukan kemampuan yang telah diverifikasi. Desktop menggunakan WebUI. Kebijakan RAG tidak mengizinkan edit; versi saat ini masih memiliki mekanisme edit yang menunggu rekonsiliasi implementasi. Format tool dan cakupan monitoring belum ditetapkan.

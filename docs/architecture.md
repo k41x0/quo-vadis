@@ -18,11 +18,11 @@ Antarmuka memakai HTML, CSS, JavaScript dan Canvas untuk ikon. Backend memakai P
 
 ## Hosting dan deployment Vercel
 
-Konfigurasi [Vercel](../vercel.json) menyalin `atlas/ui.js` dan `tools/desktop.js` ke `public/` saat build. Hanya folder itu yang disajikan. Atlas Compass memerlukan server Python dengan akses ke dokumen terdaftar. Untuk menjalankannya di domain, siapkan backend, autentikasi dan izin terpisah. Deployment dan pemilihan subdomain masih direncanakan.
+Konfigurasi [Vercel](../vercel.json) menyalin `atlas/ui.js` dan `tools/desktop.js` ke `public/` saat build. Hanya folder itu yang disajikan. Atlas Compass memerlukan server Python dengan akses ke dokumen terdaftar. Untuk menjalankannya di domain, siapkan backend, autentikasi dan izin terpisah. Deployment dan pemilihan subdomain masih direncanakan. Server/online, Docker dan Podman merupakan target tambahan; aplikasi Android khusus juga ditargetkan. Belum ada verifikasi implementasi target tersebut.
 
 ## Target arsitektur
 
-[Governance](../GOVERNANCE.md) memuat arah produk. Diagram ini menunjukkan pembagian pekerjaan logis yang diusulkan. Setiap kotak belum tentu memerlukan proses tersendiri.
+Arah produk dikelola secara terpusat oleh pemilik proyek. Diagram ini menunjukkan pembagian pekerjaan logis yang diusulkan. Setiap kotak belum tentu memerlukan proses tersendiri.
 
 ```text
                 Domain dan sesi pengguna

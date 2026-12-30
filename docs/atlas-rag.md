@@ -1,5 +1,7 @@
 # Tambah RAG ke Atlas
 
+> Status: dokumen ini menjelaskan implementasi saat ini. Kebijakan produk terbaru tidak mengizinkan edit RAG. Mekanisme Ubah/penggantian yang masih dijelaskan merupakan perilaku lama yang menunggu rekonsiliasi, bukan kebijakan yang disetujui. Batas perubahan metadata dan konfigurasi koneksi belum ditetapkan.
+
 [← Panduan penggunaan](panduan.md) · [Integrasi tool](tools.md)
 
 ## Cara menambahkan dan mengintegrasikan RAG sendiri ke Atlas

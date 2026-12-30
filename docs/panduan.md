@@ -2,7 +2,7 @@
 
 ## Apa itu Quo Vadis?
 
-Quo Vadis adalah ruang kerja web lokal dengan kantor pixel art. Klik objek atau gunakan dock untuk membuka Main Agent, perpustakaan Atlas, desktop Tools, catatan dan aktivitas. Kucing membuka monitoring domain. Atlas Compass menjawab pertanyaan dari dokumentasi penggunaan.
+Quo Vadis adalah workspace AI untuk pengguna umum. Versi saat ini berupa ruang kerja web lokal dengan kantor pixel art. Klik objek atau gunakan dock untuk membuka Main Agent, perpustakaan Atlas, desktop Tools, catatan dan aktivitas. Kucing membuka monitoring domain. Atlas Compass menjawab pertanyaan dari dokumentasi penggunaan.
 
 ## Daftar panduan
 
