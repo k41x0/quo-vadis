@@ -239,6 +239,50 @@
       ],
       "scope": "Sign-in lokal dan batas autentikasi resmi",
       "canonical_owner": "ai-models"
+    },
+    {
+      "concept_id": "Agent-Registry",
+      "label": "Agent Registry dan konfigurasi Sub-Agent",
+      "aliases": [
+        "agent registry",
+        "konfigurasi sub-agent",
+        "tambah sub-agent"
+      ],
+      "scope": "Profil pengguna dan lifecycle agent",
+      "canonical_owner": "agents"
+    },
+    {
+      "concept_id": "Selective-Routing",
+      "label": "Selective agent routing",
+      "aliases": [
+        "selective routing",
+        "agent routing",
+        "routing otomatis agent"
+      ],
+      "scope": "Pemilihan Direct, Manual dan Automatic tanpa broadcast",
+      "canonical_owner": "agents"
+    },
+    {
+      "concept_id": "Agent-Execution",
+      "label": "Sequential dan parallel execution",
+      "aliases": [
+        "sequential execution",
+        "parallel execution",
+        "eksekusi multi-agent"
+      ],
+      "scope": "Alur eksekusi terpilih dan batas konteks antar-agent",
+      "canonical_owner": "agents"
+    },
+    {
+      "concept_id": "Agent-Token",
+      "label": "Context management dan token efficiency",
+      "aliases": [
+        "token efficiency agent",
+        "ambang token agent",
+        "context management agent"
+      ],
+      "scope": "Batas konteks dan pelaporan usage agent",
+      "canonical_owner": "agents"
     }
   ]
 }

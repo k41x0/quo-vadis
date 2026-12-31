@@ -5,7 +5,7 @@
   "description": "Panduan publik penggunaan, kustomisasi, arsitektur dan pemeliharaan Quo Vadis.",
   "provenance": {
     "source": "Quo Vadis",
-    "revision": "docs-2026-12-31.6"
+    "revision": "docs-2026-12-31.7"
   },
   "resources": [
     {
@@ -52,6 +52,11 @@
       "resource_id": "ai-models",
       "path": "docs/ai-models.md",
       "title": "Integrasi model AI"
+    },
+    {
+      "resource_id": "agents",
+      "path": "docs/agents.md",
+      "title": "Agent workspace"
     }
   ]
 }

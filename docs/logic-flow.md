@@ -5,7 +5,7 @@
 1. Pengguna memilih objek kantor, tombol di dock, atau pintasan keyboard.
 2. Browser mengarahkan pilihan ruangan ke `switchRoom` dan pilihan panel ke `openPanel`. Pilihan dari Main Agent memakai panel yang sama.
 3. Perintah lokal dijalankan di browser. Pertanyaan dikirim ke server Python bersama ID koleksi aktif.
-4. Server mengambil jawaban dari koleksi terpilih. Main Agent menampilkan jawaban dan sumber dalam percakapan koleksi tersebut.
+4. Server menjalankan mode Atlas, Model AI atau Agents yang dipilih pengguna. Main Agent menampilkan hasil dan sumber dalam percakapan mode yang dipilih.
 
 ## Navigasi kantor, buku Atlas dan Tools
 
@@ -17,7 +17,7 @@ Fungsi `switchRoom` menutup dialog, mengaktifkan satu ruang, menonaktifkan inter
 
 ## Alur kerja Main Agent
 
-Fungsi `run` di [app.js](../public/app.js) memeriksa perintah seperti `panduan` dan `catatan` terlebih dahulu. Perintah yang cocok langsung membuka panel atau berpindah ruang. Teks lain menjadi pertanyaan untuk sumber aktif; Atlas Compass adalah RAG bawaan. Jika pengguna memilih Model AI, prompt dikirim ke akun/model terpilih, tanpa riwayat, RAG atau tool; lihat [integrasi model AI](ai-models.md). Respons ditampilkan sebagai teks dan tidak dijalankan sebagai perintah. Area percakapan dibuat sekali sehingga pengguna bisa pindah ruang saat menunggu jawaban.
+Fungsi `run` di [app.js](../public/app.js) memeriksa perintah seperti `panduan` dan `catatan` terlebih dahulu. Perintah yang cocok langsung membuka panel atau berpindah ruang. Teks lain menjadi pertanyaan untuk sumber aktif; Atlas Compass adalah RAG bawaan. Jika pengguna memilih Model AI, prompt dikirim ke akun/model terpilih, tanpa riwayat, RAG atau tool; lihat [integrasi model AI](ai-models.md). Jika pengguna memilih Agents, runtime menjalankan seleksi Direct, Manual atau Automatic hanya pada profil yang dipilih, dengan retrieval RAG opsional dan batas per langkah. [Agent workspace](agents.md) menjelaskan sequential, parallel dan trace. Respons ditampilkan sebagai teks dan tidak dijalankan sebagai perintah. Area percakapan dibuat sekali sehingga pengguna bisa pindah ruang saat menunggu jawaban.
 
 ## Alur kerja dan pertanyaan Atlas Compass
 

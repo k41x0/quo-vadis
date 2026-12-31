@@ -33,11 +33,11 @@ Tanpa Python, buka [public/index.html](public/index.html) langsung di browser. P
 
 Buka **Main Agent** dan tanyakan “Bagaimana cara integrasi RAG sendiri?” atau pilih salah satu dari empat topik. Buka rujukan untuk melihat sumber beserta nomor barisnya. Perintah lokal seperti `catatan` tetap membuka panel secara langsung.
 
-[Atlas Compass](atlas/atlas-compass/README.md) memakai sembilan sumber dokumentasi (delapan panduan dan satu profil Compass) yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Aplikasi desktop berada di [tools/](tools/). Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel. Klien lokal dapat menggunakan [API retrieval tanpa model](docs/atlas-rag.md#api-retrieval-atlas); pertanyaan langsung tetap tersedia.
+[Atlas Compass](atlas/atlas-compass/README.md) memakai sepuluh sumber dokumentasi (sembilan panduan dan satu profil Compass) yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Aplikasi desktop berada di [tools/](tools/). Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel. Klien lokal dapat menggunakan [API retrieval tanpa model](docs/atlas-rag.md#api-retrieval-atlas); pertanyaan langsung tetap tersedia.
 
 ## Integrasi model AI
 
-Buka **Main Agent → Model AI** untuk menambah akun/provider, menyambungkan login ChatGPT resmi (dependensi opsional), memilih model dari katalog provider dan berpindah akun/model. Native API, Standard API dan Custom JSON adapter didukung sesuai kontrak. Model AI sekarang mendukung jawaban teks satu prompt secara terpisah dari RAG; belum menjalankan agent/sub-agent atau tool. Lihat [Integrasi model AI](docs/ai-models.md) untuk konektivitas, OAuth, batas keamanan dan pengujian.
+Buka **Main Agent → Model AI** untuk menambah akun/provider, menyambungkan login ChatGPT resmi (dependensi opsional), memilih model dari katalog provider dan berpindah akun/model. Native API, Standard API dan Custom JSON adapter didukung sesuai kontrak. Model AI sekarang mendukung jawaban teks satu prompt secara terpisah dari RAG; mode langsung tidak menjalankan agent/sub-agent atau tool. Lihat [Integrasi model AI](docs/ai-models.md) untuk konektivitas, OAuth, batas keamanan dan pengujian.
 
 ## Tambahkan RAG sendiri
 
@@ -56,6 +56,10 @@ Koleksi tambahan tersimpan di `.quo-vadis/atlas.sqlite3` dan dibagikan ke semua 
 | Aktivitas | Lihat atau hapus riwayat 50 operasi terakhir. |
 
 Catatan, daftar dan status domain, aktivitas serta preferensi tersimpan di penyimpanan browser untuk alamat yang dipakai. Pesan berada di memori tab. Belum ada akun atau sinkronisasi lintas perangkat.
+
+## Agent workspace
+
+Buka **Main Agent → Agents** untuk konfigurasi Main Agent, membuat Sub-Agent opsional dan memilih Direct, Manual atau Automatic. Routing lokal hanya memanggil agent terpilih; manual mendukung sequential dan parallel. RAG retrieval opsional per profil; tidak ada model atau agent tambahan wajib. [Kontrak dan panduan agent](docs/agents.md) menjelaskan izin, batas konteks, ambang token dan pengujian. Eksekusi tool, conversation memory dan deployment multi-user belum tersedia.
 
 ## Pengujian dan rencana hosting
 

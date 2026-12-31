@@ -120,6 +120,26 @@
       "concept_id": "Login-AI",
       "target_id": "ai-models",
       "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Agent-Registry",
+      "target_id": "agents",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Selective-Routing",
+      "target_id": "agents",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Agent-Execution",
+      "target_id": "agents",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Agent-Token",
+      "target_id": "agents",
+      "role": "canonical-owner"
     }
   ]
 }

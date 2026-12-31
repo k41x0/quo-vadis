@@ -98,7 +98,7 @@ function sprite(name,canvas=document.createElement('canvas')) {
 sprite('face',$('#face'));
 const apps = {agent:'Main Agent', library:'Atlas', computer:'Tools', notes:'Catatan', activity:'Aktivitas'};
 const roomIcons = {agent:'agent',library:'atlas',computer:'tools'};
-const titles = {...apps, collection:'Atlas',rags:'Koleksi Atlas',ragForm:'Tambah RAG', monitor:'Monitoring domain', settings:'Pengaturan', models:'Model AI', space:'K41 HQ', keys:'Pintasan keyboard'};
+const titles = {...apps, collection:'Atlas',rags:'Koleksi Atlas',ragForm:'Tambah RAG', monitor:'Monitoring domain', settings:'Pengaturan', models:'Model AI', agents:'Agent workspace', space:'K41 HQ', keys:'Pintasan keyboard'};
 const dock = $('#dock');
 for (const [id,name] of Object.entries(apps)) {
   if (id === 'notes') dock.insertAdjacentHTML('beforeend','<span class="sep"></span>');
@@ -240,7 +240,7 @@ function element(tag,text,cls) {
 }
 
 const modeLabels={
-  extract:'Petikan sumber', service:'Jawaban External RAG', model:'Model lokal', ai:'Model AI · tanpa RAG',
+  extract:'Petikan sumber', service:'Jawaban External RAG', model:'Model lokal', ai:'Model AI · tanpa RAG', orchestration:'Selective agent routing',
   fallback:'Model tidak tersedia atau jawaban tidak valid · Petikan sumber',
   ambiguous:'Pilih konsep', insufficient:'Bukti belum cukup'
 };
@@ -249,6 +249,29 @@ function renderMessage({text,cls='reply',result}) {
   const bubble=element('div','',cls);
   if(result) {
     bubble.append(element('small',modeLabels[result.mode],'answer-mode'));
+    if(result.mode==='orchestration') {
+      const m=result.metrics;
+      bubble.append(element('small',result.routing+' · '+m.model_calls+' inferensi · '+m.not_selected+' Sub-Agent tidak dipilih','answer-mode'));
+      const u=m.known_usage;
+      bubble.append(element('small','Token '+(m.usage_complete?'dilaporkan':'dilaporkan sebagian')+': '+u.prompt_tokens+' masuk · '+u.completion_tokens+' keluar','answer-mode'));
+      if(m.budget_reached)bubble.append(element('small','Ambang token tercapai; bukan batas biaya keras.','answer-mode'));
+      for(const step of result.steps) {
+        const item=element('details','','reference');
+        item.open=true;
+        item.append(element('summary',step.name+' · '+step.status+(step.model?' · '+step.account+' / '+step.model:'')));
+        if(step.model_usage)item.append(element('small','Token: '+step.model_usage.prompt_tokens+' masuk · '+step.model_usage.completion_tokens+' keluar'));
+        if(step.truncated)item.append(element('small','Output dipotong pada batas karakter.'));
+        item.append(element('pre',step.answer || step.error || ''));
+        for(const source of step.sources||[]) {
+          const ref=element('details','','reference');
+          ref.append(element('summary',source.title+' · '+source.collection));
+          if(source.path)ref.append(element('small',source.path+' · baris '+source.start+'–'+source.end));
+          ref.append(element('pre',source.evidence||source.excerpt||''));
+          item.append(ref);
+        }
+        bubble.append(item);
+      }
+    }
     if(result.mode==='ai')bubble.append(element('small',result.account+' · '+result.model,'answer-mode'));
     if(result.effective_query)bubble.append(element('small','Konteks pertanyaan: '+result.effective_query,'answer-mode'));
     if(result.metrics?.generation_attempted && result.metrics.model_usage) {
@@ -256,7 +279,7 @@ function renderMessage({text,cls='reply',result}) {
       bubble.append(element('small','Token model: '+prompt_tokens+' masuk · '+completion_tokens+' keluar','answer-mode'));
     }
   }
-  bubble.append(document.createTextNode(text));
+  if(result?.mode!=='orchestration')bubble.append(document.createTextNode(text));
   result?.sources.forEach((source,i)=>{
     if(source.evidence && !source.excerpt) {
       const item=element('details','','reference');
@@ -306,10 +329,11 @@ function showAgent() {
       room.classList.toggle('started',next.log.childElementCount>0);
       resizePrompt();
     }
-    $('.compass-link span').textContent=rag.kind==='ai'?'Atlas / RAG':rag.name;
+    $('.compass-link span').textContent=['ai','orchestration'].includes(rag.kind)?'Atlas / RAG':rag.name;
     $('.compass-link').title='Pilih sumber RAG';
     $('.ai-link span').textContent=rag.kind==='ai'?rag.name:'Model AI';
     $('.ai-link').title=rag.kind==='ai'?rag.description:'Pilih dan kelola model AI';
+    $('.agent-link span').textContent=rag.kind==='orchestration'?rag.name:'Agents';
     const builtin=rag.kind==='builtin';
     suggestions.hidden=!builtin;
     $('.agent-start h3').textContent=builtin?'Mau mulai dari mana?':rag.name;
@@ -370,6 +394,10 @@ function showAgent() {
     updateControls();
     const pending=message('Mencari jawaban…','reply');
     try {
+      if(session.rag.kind==='orchestration') {
+        const result=await agentRequest('/run',{...session.rag.config,query});
+        pending.remove();message(result.answer,'reply',result,session);return;
+      }
       if(session.rag.kind==='ai') {
         const result=await aiRequest('/chat',{id:session.rag.accountId,revision:session.rag.revision,model:session.rag.modelKey,query});
         pending.remove();message(result.answer,'reply',result,session);return;
@@ -401,6 +429,7 @@ function showAgent() {
     const cmd=raw.replace(/^\/?(?:buka\s+)?/i,'');
     if(/^(?:panduan|bantuan)$/i.test(cmd)) return openPanel('collection');
     if(/^koleksi$/i.test(cmd)) return openPanel('rags');
+    if(/^(?:agents?|sub-agent|kelola agent)$/i.test(cmd)) return openPanel('agents');
     if(/^(?:model ai|kelola model)$/i.test(cmd)) return openPanel('models');
     if(/^atlas$/i.test(cmd)) return switchRoom('library');
     if(/^tools$/i.test(cmd)) return switchRoom('computer');

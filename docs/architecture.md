@@ -2,7 +2,7 @@
 
 ## Arsitektur Quo Vadis
 
-Antarmuka HTML, CSS dan JavaScript menangani navigasi, panel dan pengelolaan koleksi. Server Python `serve.py` menyajikan aset dan menerima permintaan. [Katalog Atlas](../atlas/__init__.py) memilih koleksi. [Validator](../atlas/package.py) memeriksa paket. [Mesin pencarian](../atlas/retrieval.py) mencari bukti dalam panduan atau dokumen impor. External RAG dapat menyediakan bukti atau jawaban dari koleksinya sendiri melalui lapisan connector. [Model Gateway](ai-models.md) terpisah dari Atlas: registry akun dan model discovery untuk inferensi teks satu prompt; login resmi bersifat opsional dan belum menjadi runtime agent.
+Antarmuka HTML, CSS dan JavaScript menangani navigasi, panel dan pengelolaan koleksi. Server Python `serve.py` menyajikan aset dan menerima permintaan. [Katalog Atlas](../atlas/__init__.py) memilih koleksi. [Validator](../atlas/package.py) memeriksa paket. [Mesin pencarian](../atlas/retrieval.py) mencari bukti dalam panduan atau dokumen impor. External RAG dapat menyediakan bukti atau jawaban dari koleksinya sendiri melalui lapisan connector. [Model Gateway](ai-models.md) terpisah dari Atlas: registry akun dan model discovery untuk inferensi teks satu prompt; login resmi bersifat opsional. [Agent workspace](agents.md) mengomposisikan gateway dan Atlas melalui registry profil pengguna serta runtime selective routing lokal. Mode model dan RAG langsung dipertahankan.
 
 ## Stack teknologi lokal
 
@@ -15,6 +15,10 @@ Antarmuka memakai HTML, CSS, JavaScript dan Canvas untuk ikon. Backend memakai P
 ## Backend Python dan API Atlas Compass
 
 [Server lokal](../serve.py) mendengarkan di 127.0.0.1 pada port 4141. GET menyajikan aset publik dan daftar koleksi via `/api/rags`. Profil membedakan Atlas-managed RAG (Compass, paket, dokumen) dari External RAG (layanan independen) dengan kategori dari jenis koleksi dan capability hulu dari profil connector atau jenis koleksi lama. [Lapisan connector](../atlas/external.py) menormalisasi REST native, MCP Streamable HTTP dan custom adapter JSON. HTTP loopback serta HTTPS remote dengan IP publik dipin dan izin operator tersedia. Format pengetahuan internal tidak ditentukan Atlas. Registrasi connector disimpan terpisah dari koleksi, tanpa menyimpan token. POST ke `/api/rags/ask` menerima JSON dengan `id` koleksi dan `query` sepanjang 1–500 karakter. Hasil berisi `answer`, `mode`, `sources` dan metrik pada jalur lokal. `POST /api/rags/retrieve` memakai pipeline bukti sama tanpa memanggil model; lihat [kontrak retrieval](atlas-rag.md#api-retrieval-atlas). Nomor baris sumber dimulai dari 1. Jalur `/api/atlas-compass` tetap menerima pertanyaan klien lama. Lihat [alur permintaan](logic-flow.md#alur-kerja-dan-pertanyaan-atlas-compass).
+
+## Runtime Agent lokal
+
+[Registry agent](../agents/__init__.py) menyimpan profil yang dibuat pengguna secara terpisah; router memilih Main Agent atau Sub-Agent yang relevan dari kandidat yang diizinkan. Role agent, pemilihan akun/model dan RAG tidak di-hardcode. Orchestrator preflight binding dan menjalankan langkah terpilih melalui gateway dan retrieval Atlas. Sequential meneruskan hasil segera sebelumnya; parallel menjalankan independen. Tidak ada broadcast, inferensi routing tambahan atau tool execution. Status dan penggunaan token yang diketahui dikembalikan per langkah; lihat [batas runtime](agents.md).
 
 ## Hosting dan deployment Vercel
 

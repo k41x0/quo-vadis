@@ -129,5 +129,29 @@
     "query": "Login ChatGPT",
     "path": "docs/ai-models.md",
     "contains": "dependensi opsional verifikasi token"
+  },
+  {
+    "id": "agent-registry",
+    "query": "Agent Registry",
+    "path": "docs/agents.md",
+    "contains": "Tidak ada Sub-Agent bawaan"
+  },
+  {
+    "id": "agent-routing",
+    "query": "selective routing",
+    "path": "docs/agents.md",
+    "contains": "tidak mengirim prompt ke seluruh agent"
+  },
+  {
+    "id": "agent-execution",
+    "query": "parallel execution",
+    "path": "docs/agents.md",
+    "contains": "maksimal delapan Sub-Agent unik"
+  },
+  {
+    "id": "agent-token",
+    "query": "ambang token agent",
+    "path": "docs/agents.md",
+    "contains": "Batas konteks per profil"
   }
 ]
