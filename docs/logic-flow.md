@@ -9,7 +9,7 @@
 
 ## Navigasi kantor, buku Atlas dan Tools
 
-[app.js](../public/app.js) membentuk dock dan memasang pintasan. Saat pengguna memilih rak, monitor atau karakter tengah, [rooms.js](../public/rooms.js) memperbesar area tujuan lalu menampilkan Atlas, Tools atau Main Agent. Tombol **Tanya Atlas Compass** menutup buku dan berpindah ke ruang Main Agent. Tekan Esc untuk menutup panel, lalu Esc lagi untuk kembali ke kantor.
+[app.js](../public/app.js) membentuk dock dan memasang pintasan. Saat pengguna memilih rak, monitor atau karakter tengah, [rooms.js](../public/rooms.js) memperbesar area tujuan lalu menampilkan Atlas, Tools atau Main Agent. Ruang Tools hanya menampilkan UNDER CONSTRUCTION dan tidak memuat peluncur tool. Tombol **Tanya Atlas Compass** menutup buku dan berpindah ke ruang Main Agent. Tekan Esc untuk menutup panel, lalu Esc lagi untuk kembali ke kantor.
 
 ## Alur perpindahan ruang dan riwayat browser
 
@@ -32,8 +32,8 @@ Memory Manager membentuk chat reguler pada prompt pertama atau pengguna memilih 
 
 ## Alur kerja monitoring dan catatan
 
-Kucing dan tombol Monitoring membuka fungsi `showMonitor` yang sama. Saat pengguna menambah domain, browser memeriksa nama host dan menolak duplikat. Perubahan status memperbarui daftar, indikator kucing dan riwayat aktivitas. Catatan disimpan saat pengguna mengetik. Data ini tetap di penyimpanan browser dan tidak masuk ke indeks Atlas Compass.
+Kucing dan perintah monitoring membuka fungsi `showMonitor` yang sama. Saat pengguna menambah domain, browser memeriksa nama host dan menolak duplikat. Perubahan status memperbarui daftar, indikator kucing dan riwayat aktivitas. Catatan disimpan saat pengguna mengetik. Data ini tetap di penyimpanan browser dan tidak masuk ke indeks Atlas Compass.
 
 ## Alur integrasi RAG dan tool pengguna
 
-Untuk [RAG sendiri](atlas-rag.md), buka **Atlas → + Tambah RAG**. Unggah [paket ZIP](format-rag.md), gunakan impor cepat, atau pilih connector [REST, MCP atau custom adapter](external-rag.md) dan alamat layanan tepercaya. Untuk External RAG, server hanya mengirim satu query ke endpoint terdaftar, menormalisasi jawaban atau bukti, dan menggunakan model lokal hanya bila diperlukan oleh retrieval. Pilih koleksi di Main Agent sebelum mengirim pertanyaan. Server hanya memproses sumber pada koleksi itu. Untuk [tool sendiri](tools.md), arahkan ikon dan perintah ke satu panel. Operasi yang memerlukan kredensial dilakukan oleh server.
+Untuk [RAG sendiri](atlas-rag.md), buka **Atlas → + Tambah RAG**. Unggah [paket ZIP](format-rag.md), gunakan impor cepat, atau pilih connector [REST, MCP atau custom adapter](external-rag.md) dan alamat layanan tepercaya. Untuk External RAG, server hanya mengirim satu query ke endpoint terdaftar, menormalisasi jawaban atau bukti, dan menggunakan model lokal hanya bila diperlukan oleh retrieval. Pilih koleksi di Main Agent sebelum mengirim pertanyaan. Server hanya memproses sumber pada koleksi itu. [Integrasi tool CLI](tools.md) masih rencana; tidak ada registrasi, pemasangan, atau eksekusi CLI dalam versi ini.

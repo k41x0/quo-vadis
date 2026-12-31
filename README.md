@@ -1,10 +1,10 @@
 # Quo Vadis
 
-**[Panduan penggunaan Quo Vadis](docs/panduan.md)** · [Hubungkan RAG ke Atlas](docs/atlas-rag.md) · [Tambahkan tool ke K41 OS](docs/tools.md)
+**[Panduan penggunaan Quo Vadis](docs/panduan.md)** · [Hubungkan RAG ke Atlas](docs/atlas-rag.md) · [Status Tools](docs/tools.md)
 
 Quo Vadis adalah workspace AI independen untuk pengguna umum, dibangun di atas fondasi ekosistem k41. Versi saat ini berjalan lokal. Pilih karakter atau objek di kantor pixel art, gunakan dock, atau tekan tombol angka 1–5. Di layar kecil, geser kantor untuk melihat meja lain. Tekan `?` untuk melihat pintasan.
 
-Buka **Atlas → buku Atlas → Tanya Atlas Compass** untuk bertanya tentang Quo Vadis. Pilih **Tools** untuk membuka Monitoring, Catatan, atau Aktivitas. Tekan `Esc` untuk menutup panel atau kembali ke kantor. Pengaturan **Kurangi animasi** melewati transisi kamera.
+Buka **Atlas → buku Atlas → Tanya Atlas Compass** untuk bertanya tentang Quo Vadis. **Tools** menampilkan UNDER CONSTRUCTION; belum dapat digunakan. Monitoring tetap dibuka lewat kucing. Tekan `Esc` untuk menutup panel atau kembali ke kantor. Pengaturan **Kurangi animasi** melewati transisi kamera.
 
 ## Empat ruang
 
@@ -12,7 +12,7 @@ Buka **Atlas → buku Atlas → Tanya Atlas Compass** untuk bertanya tentang Quo
 | --- | --- |
 | [Kantor](http://127.0.0.1:4141/#kantor) | Tampilan awal. Klik karakter, rak buku atau monitor untuk masuk ke ruang lain. Kucing membuka Monitoring. |
 | [Atlas](http://127.0.0.1:4141/#atlas) | Baca profil, impor paket dan kelola koleksi. |
-| [Tools](http://127.0.0.1:4141/#tools) | Jalankan Monitoring, Catatan dan Aktivitas dari desktop K41 OS. |
+| [Tools](http://127.0.0.1:4141/#tools) | UNDER CONSTRUCTION; integrasi CLI belum tersedia. |
 | [Main Agent](http://127.0.0.1:4141/#main-agent) | Tulis prompt untuk koleksi aktif atau jalankan perintah lokal. |
 
 Pilih ruang lewat dock atau menu di bagian atas. Di ponsel, menu juga tersedia melalui avatar. Gunakan tombol kembali dan maju di browser untuk menelusuri ruang yang dikunjungi. Draf dan pesan bertahan selama berpindah ruang di tab yang sama. Chat reguler dapat dibuka kembali melalui Memory setelah muat ulang halaman.
@@ -33,7 +33,7 @@ Tanpa Python, buka [public/index.html](public/index.html) langsung di browser. P
 
 Buka **Main Agent** dan tanyakan “Bagaimana cara integrasi RAG sendiri?” atau pilih salah satu dari empat topik. Buka rujukan untuk melihat sumber beserta nomor barisnya. Perintah lokal seperti `catatan` tetap membuka panel secara langsung.
 
-[Atlas Compass](atlas/atlas-compass/README.md) memakai sebelas sumber dokumentasi (sepuluh panduan dan satu profil Compass) yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Aplikasi desktop berada di [tools/](tools/). Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel. Klien lokal dapat menggunakan [API retrieval tanpa model](docs/atlas-rag.md#api-retrieval-atlas); pertanyaan langsung tetap tersedia.
+[Atlas Compass](atlas/atlas-compass/README.md) memakai sebelas sumber dokumentasi (sepuluh panduan dan satu profil Compass) yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Panel lokal Monitoring, Catatan dan Aktivitas berada di [tools/](tools/), terpisah dari ruang Tools yang ditunda. Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel. Klien lokal dapat menggunakan [API retrieval tanpa model](docs/atlas-rag.md#api-retrieval-atlas); pertanyaan langsung tetap tersedia.
 
 ## Integrasi model AI
 
@@ -82,4 +82,4 @@ Jalankan `python3 -B -m unittest -v` untuk menguji aset publik, panduan bawaan d
 
 ## Arah produk dan status
 
-Target produk mencakup Docs/Atlas Compass, RAG pengguna, agent/sub-agent lintas penyedia, Tools dan Monitoring. Penggunaan lokal direkomendasikan; server/online, Docker, Podman dan aplikasi Android merupakan target, bukan kemampuan yang telah diverifikasi. Desktop menggunakan WebUI. Kontrak lokal tidak menyediakan edit koleksi melalui UI atau API. Format tool dan cakupan monitoring belum ditetapkan.
+Target produk mencakup Docs/Atlas Compass, RAG pengguna, agent/sub-agent lintas penyedia, Tools dan Monitoring. Penggunaan lokal direkomendasikan; server/online, Docker, Podman dan aplikasi Android merupakan target, bukan kemampuan yang telah diverifikasi. Desktop menggunakan WebUI. Kontrak lokal tidak menyediakan edit koleksi melalui UI atau API. Arah Tools adalah CLI yang dikustomisasi pengguna dengan adapter Python dan Go sebagai target awal; implementasi dan kontrak teknis ditunda. Cakupan monitoring belum ditetapkan.

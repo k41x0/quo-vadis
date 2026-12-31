@@ -10,7 +10,7 @@ Antarmuka memakai HTML, CSS, JavaScript dan Canvas untuk ikon. Backend memakai P
 
 ## Frontend dan penyimpanan browser
 
-[Antarmuka](../public/index.html) berjalan tanpa proses build. [app.js](../public/app.js) mengelola dock, dialog, Main Agent dan pintasan. [rooms.js](../public/rooms.js) mengatur kamera dan navigasi empat ruang lewat fragmen URL. [Atlas](../atlas/ui.js) mengelola buku, formulir dan koleksi. [Tools](../tools/desktop.js) mengelola desktop, monitoring, catatan dan aktivitas. Ruang Main Agent menampung formulir prompt dan percakapan. Buku, Monitoring, Catatan dan Aktivitas menggunakan dialog di atas ruang aktif. Browser menyimpan preferensi, catatan, status domain dan aktivitas di localStorage. Chat reguler pada server lokal tersimpan di registry memory; temporary chat memakai RAM server dan tidak masuk riwayat reguler.
+[Antarmuka](../public/index.html) berjalan tanpa proses build. [app.js](../public/app.js) mengelola dock, dialog, Main Agent dan pintasan. [rooms.js](../public/rooms.js) mengatur kamera dan navigasi empat ruang lewat fragmen URL. [Atlas](../atlas/ui.js) mengelola buku, formulir dan koleksi. [Panel lokal](../tools/desktop.js) mengelola monitoring, catatan dan aktivitas; ruang Tools hanya menampilkan UNDER CONSTRUCTION. Ruang Main Agent menampung formulir prompt dan percakapan. Buku, Monitoring, Catatan dan Aktivitas menggunakan dialog di atas ruang aktif. Browser menyimpan preferensi, catatan, status domain dan aktivitas di localStorage. Chat reguler pada server lokal tersimpan di registry memory; temporary chat memakai RAM server dan tidak masuk riwayat reguler.
 
 ## Backend Python dan API Atlas Compass
 

@@ -131,13 +131,15 @@ main.in-room::after { background: linear-gradient(transparent 76%,#13092299) }
 }
 .system-bar img { width: 21px }
 .system-bar span:last-child { color: #d4caff; font-weight: 400 }
-#programs { display: flex; flex-wrap: wrap; gap: .6em; padding: clamp(10px,3cqh,36px) }
-#programs button {
-  width: clamp(94px,9cqw,135px); font-size: clamp(12px,1cqw,16px); flex-direction: column;
-  text-shadow: 1px 2px #110b32; padding: 12px 4px; border: 1px solid transparent;
+.tools-construction {
+  position: absolute; inset: clamp(32px,5cqh,48px) 0 0;
+  display: grid; place-items: center; padding: 12px; text-align: center;
+  background: #160e35c9;
 }
-#programs button:hover, #programs button:focus-visible { background: #cabdff27; border-color: #d1c8ff85 }
-#programs canvas { width: clamp(40px,4cqw,66px); aspect-ratio: 1; filter: drop-shadow(0 4px 0 #130e47) }
+.tools-construction h2 {
+  margin: 0; color: #f4e8ff; font: 700 clamp(16px,3.4cqw,36px)/1.3 var(--mono);
+  letter-spacing: .07em; text-shadow: 0 2px 0 #100925; overflow-wrap: anywhere;
+}
 @container (aspect-ratio < 1/1) {
   .desktop {
     inset: 12% 4% 19%; background: #221b59 url("computer.png") center 37%/auto 170% no-repeat;
@@ -145,7 +147,6 @@ main.in-room::after { background: linear-gradient(transparent 76%,#13092299) }
     box-shadow: 0 0 0 10px #65468e, 0 0 0 13px #110923, 0 8px 30px #150a2f;
     border-radius: 3px;
   }
-  #programs { display: grid; grid-template-columns: repeat(2,1fr); justify-items: center; padding: 14px 8px }
 }
 @media(max-width:680px) {
   #back { left: 12px; top: 12px; height: 37px; padding: 0 11px; font-size: 12px }
@@ -153,9 +154,6 @@ main.in-room::after { background: linear-gradient(transparent 76%,#13092299) }
 @media(max-height:575px) {
   #back { left: 5px; top: 6px; font-size: 11px; height: 30px; padding: 0 6px }
   #back svg { width: 14px }
-  #programs { padding: 5px; gap: 1px }
-  #programs button { width: 24%; gap: 4px; font-size: 11px }
-  #programs canvas { width: 32px }
   .system-bar { font-size: 12px }
 }
 @media (prefers-reduced-motion: reduce) {

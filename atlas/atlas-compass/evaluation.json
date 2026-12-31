@@ -189,5 +189,11 @@
     "query": "chat history",
     "path": "docs/memory.md",
     "contains": "Buat chat reguler"
+  },
+  {
+    "id": "tools-unavailable",
+    "query": "status tools",
+    "path": "docs/tools.md",
+    "contains": "UNDER CONSTRUCTION"
   }
 ]

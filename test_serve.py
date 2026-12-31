@@ -60,6 +60,19 @@ class LocalWorkspace(unittest.TestCase):
         for path in ("/", "/rooms.js", "/app.js"):
             self.assertNotRegex(self.request(path, 200).decode(), r"(?i)atlas[ -]seo|index41|indexnow|/api/atlas(?!-compass)")
 
+    def test_tools_room_unavailable(self):
+        html = self.request("/", 200).decode()
+        room = html.split('<section id="computer"', 1)[1].split('</section>', 1)[0]
+        self.assertIn("UNDER CONSTRUCTION", room)
+        self.assertNotIn("<button", room)
+        self.assertNotIn('id="programs"', room)
+        self.assertNotIn("$('#programs')", self.request("/tools/desktop.js", 200).decode())
+        self.assertIn('id="cat" data-open="monitor"', html)
+        self.assertIn("panels.monitor=showMonitor", self.request("/tools/desktop.js", 200).decode())
+        for path in ("/api/tools", "/api/tools/run", "/api/tools/import"):
+            self.request(path, 404)
+            self.request(path, 404, "POST", body=b"{}")
+
     @patch.dict("os.environ", QV_COMPASS_MODEL="")
     def test_compass_api(self):
         path = "/api/atlas-compass"

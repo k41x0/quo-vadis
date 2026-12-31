@@ -57,12 +57,7 @@ sprites.monitor = [
   '.dyyddyyyyddyyd.','.dywwwwrrwwwwyd.','.dwwwwdwwdwwwwd.','..dwwwwwwwwwwd..',
   '...ddyyyyyydd...','.....dddddd.....','................','................',
 ];
-for(const [id,label] of Object.entries({monitor:'Monitoring',notes:'Catatan',activity:'Aktivitas'})) {
-  const program=element('button','');
-  program.dataset.open=id;
-  program.append(sprite(id),label);
-  $('#programs').append(program);
-}
+// Tools room is intentionally unavailable. The existing local panels remain independent.
 
 const statusNames={unknown:'Belum dicek', online:'Online', warning:'Peringatan', offline:'Offline'};
 function domainName(input) {

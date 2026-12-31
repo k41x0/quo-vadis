@@ -14,10 +14,10 @@
 
 ## Integrasi pilihan pengguna
 
-Penambahan RAG dilakukan langsung melalui UI. Untuk mengembangkan tool gunakan [salinan uji](panduan.md#sebelum-mengikuti-tutorial-pengembang).
+Penambahan RAG dilakukan langsung melalui UI. Ruang Tools ditunda dan tidak menyediakan pemasangan/eksekusi CLI.
 
 - [Hubungkan RAG ke Atlas](atlas-rag.md) menjelaskan impor dokumen; [kontrak External RAG](external-rag.md) membahas metode koneksi, mode, autentikasi dan mapping.
-- [Tambahkan tool](tools.md) menghubungkan ikon desktop dan perintah Main Agent ke panel yang sama. Tutorial juga membahas WebUI terpisah, API dan CLI.
+- [Status Tools](tools.md) menjelaskan target integrasi CLI yang dikustomisasi pengguna, bukan tutorial yang sudah dapat dijalankan.
 
 Simpan dokumen privat dan kredensial di luar direktori `public/`. Untuk penggunaan bersama, batasi akses berdasarkan pengguna dan proyek di server sebelum mengambil data atau menjalankan alat.
 
@@ -34,7 +34,7 @@ Pisahkan dua jenis pengujian:
 | Sekarang | Buka buku Atlas dan tambah RAG dari dokumen. | Profil koleksi tersedia tanpa perubahan kode dan dapat dipilih dari Main Agent. |
 | Sekarang | Tambahkan layanan RAG HTTP lokal dengan kontrak lama; coba retrieval lalu putuskan koneksi. | Profil external, ask tersedia, retrieve ditolak (422); penghapusan tidak mengubah layanan asal. |
 | Sekarang | Tambahkan fixture REST native, MCP dan adapter. | Request/response sesuai capability; mode tidak didukung ditolak; respons rusak atau kosong tidak dialihkan ke koleksi lain; Atlas Compass tetap dapat digunakan. |
-| Sekarang | Buka Tools lalu pilih Monitoring. Buka juga melalui kucing. | Keduanya membuka daftar domain lokal yang sama. |
+| Sekarang | Buka Tools dari menu atau #tools; buka Monitoring via kucing. | Tools hanya menampilkan UNDER CONSTRUCTION tanpa peluncur. Monitoring terpisah masih menampilkan daftar domain lokal manual. |
 | Sekarang | Tanyakan cara menambahkan domain. | Jawaban merujuk bagian [Menambahkan domain ke monitoring](panduan.md#menambahkan-domain-ke-monitoring). |
 | Sekarang | Tanyakan isi catatan pribadi. | Jawaban membatasi diri pada dokumentasi penggunaan. |
 | Sekarang | Ajukan pertanyaan di luar dokumentasi. | Jika bukti tidak cukup, tidak ada sumber yang diklaim. |
