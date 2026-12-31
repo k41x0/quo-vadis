@@ -1,5 +1,7 @@
 """Local user-owned agent profiles and bounded, selective task execution."""
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+import monitoring
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import BoundedSemaphore, RLock
@@ -199,6 +201,14 @@ def choose(data, payload, query):
 
 
 def execute(profile, query, previous, port, context_provider=None):
+    with monitoring.observe("agent", profile["id"]) as event:
+        result = _execute(profile, query, previous, port, context_provider)
+        event["status"] = "ok" if result["status"] == "completed" else "failed"
+        event["metrics"] = {"model_attempted": int(result["model_attempted"])}
+        return result
+
+
+def _execute(profile, query, previous, port, context_provider=None):
     """Only the selected profile can access its bound model and optional RAG."""
     result = {"id": profile["id"], "name": profile["name"], "status": "failed", "sources": [],
               "model_attempted": False, "model_usage": None}
@@ -260,6 +270,15 @@ def execute(profile, query, previous, port, context_provider=None):
 
 
 def run(payload, port, context_provider=None, task_memory=True):
+    with monitoring.observe("task", "orchestration") as event:
+        result = _run(payload, port, context_provider, task_memory)
+        states = {step["status"] for step in result["steps"]}
+        event["status"] = "failed" if "failed" in states else "degraded" if "skipped" in states else "ok"
+        event["metrics"] = result["metrics"]
+        return result
+
+
+def _run(payload, port, context_provider=None, task_memory=True):
     ai.fields(payload, ("version", "query", "mode", "strategy", "selected"), ("token_budget",))
     query = atlas.text(payload["query"], 500, "pertanyaan")
     budget = payload.get("token_budget")
@@ -282,7 +301,8 @@ def run(payload, port, context_provider=None, task_memory=True):
         stop = None
         if payload["strategy"] == "parallel" and len(plan) > 1:
             with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-                results = list(pool.map(lambda p: execute(p, query, None, port, context_provider), plan))
+                futures = [pool.submit(copy_context().run, execute, p, query, None, port, context_provider) for p in plan]
+                results = [future.result() for future in futures]
         else:
             previous = None
             for p in plan:

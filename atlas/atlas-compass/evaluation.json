@@ -195,5 +195,29 @@
     "query": "status tools",
     "path": "docs/tools.md",
     "contains": "UNDER CONSTRUCTION"
+  },
+  {
+    "id": "workspace-monitoring",
+    "query": "Workspace Monitoring",
+    "path": "docs/monitoring.md",
+    "contains": "kucing"
+  },
+  {
+    "id": "monitoring-rules",
+    "query": "Pengaturan alert monitoring",
+    "path": "docs/monitoring.md",
+    "contains": "kegagalan beruntun"
+  },
+  {
+    "id": "monitoring-resources",
+    "query": "Resource lokal",
+    "path": "docs/monitoring.md",
+    "contains": "CPU"
+  },
+  {
+    "id": "monitoring-privacy",
+    "query": "Privasi monitoring",
+    "path": "docs/monitoring.md",
+    "contains": "Temporary Chat"
   }
 ]

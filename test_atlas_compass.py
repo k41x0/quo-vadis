@@ -23,7 +23,7 @@ class Documentation(unittest.TestCase):
             ("Bagaimana cara integrasi RAG sendiri ke Atlas?", "atlas-rag.md", "Tambah RAG"),
             ("Cara gua integrasiin tools sendiri", "tools.md", "UNDER CONSTRUCTION"),
             ("Bagaimana menambahkan tool sendiri?", "tools.md", "UNDER CONSTRUCTION"),
-            ("Cara tambah domain", "panduan.md", "kucing"),
+            ("Cara tambah domain", "monitoring.md", "bukan monitoring domain"),
             ("Cara pindah room", "panduan.md", "#main-agent"),
             ("Cara menulis prompt", "panduan.md", "Shift + Enter"),
             ("cara menjalankan Quo Vadis lokal", "panduan.md", "python3 serve.py"),

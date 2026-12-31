@@ -60,6 +60,27 @@ class MemoryTests(RegistryHarness):
         d=agents.catalogue();p={"name":name,"instructions":name,"keywords":[],"model":model,"rag":None,"enabled":True,"auto":False,"context_chars":10000}
         return agents.mutate("save",{"version":d["version"],"profile":p})["agents"][-1]["id"]
 
+    def test_monitoring_actual_selected_and_temporary_parallel(self):
+        import monitoring as m
+        with patch.object(m,"STORE",self.folder/".quo-vadis"/"monitoring"/"events.sqlite3"):
+            c=m.defaults()
+            for r in c["categories"].values():r["enabled"]=True
+            m.configure(c)
+            a=self.agent("A",self.a);b=self.agent("B",self.b);self.agent("Idle",self.b)
+            normal=self.chat();temp=self.chat(temp=True)
+            def run(chat,ids):
+                return self.ask(chat,"private prompt",kind="agent",request={"version":agents.catalogue()["version"],"mode":"manual","strategy":"parallel","selected":ids,"query":"private prompt"})
+            run(normal,[a,b]);d=m.dashboard()
+            self.assertEqual(len(self.sent()),2)
+            self.assertEqual(d["usage"]["prompt_tokens"],20)
+            self.assertEqual(d["event_count"],7)
+            self.assertEqual({e["target"] for e in d["events"] if e["category"]=="agent"},{a,b})
+            run(temp,[a,b])
+            self.assertEqual(len(self.sent()),4)
+            self.assertEqual(m.dashboard()["event_count"],7)
+            self.assertNotIn("private prompt",json.dumps(m.dashboard()))
+            self.assertNotIn("key-A",json.dumps(m.dashboard()))
+
     def test_model_independent_history_and_switch(self):
         self.config(instructions="Be concise")
         self.record("Personal workspace secret")

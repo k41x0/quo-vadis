@@ -12,6 +12,7 @@ import stat
 import ai
 import atlas
 import agents
+import monitoring
 
 STORE = Path(__file__).resolve().parents[1] / ".quo-vadis" / "memory" / "registry.json"
 LOCK = RLock()
@@ -265,6 +266,15 @@ def tokens(text):
 
 
 def selection(data,c,actor,query,limit):
+    if c["temporary"]:
+        return _selection(data,c,actor,query,limit)
+    with monitoring.observe("memory",c["workspace"]) as event:
+        result = _selection(data,c,actor,query,limit)
+        event["metrics"] = result[1]
+        return result
+
+
+def _selection(data,c,actor,query,limit):
     """Pure, bounded local context selection from a snapshot; no model call."""
     if limit<100:return {},{"chars":0,"memory_count":0,"history_count":0,"temporary":c["temporary"]}
     s=workspace(data,c["workspace"])["settings"]
@@ -338,6 +348,7 @@ def infer(payload,port):
         BUSY.add(c["id"])
         # Snapshot stored data; temporary state is copied, never persisted.
         if c["temporary"]:c=dict(c,turns=list(c["turns"]))
+    token=monitoring.SUPPRESSED.set(monitoring.SUPPRESSED.get() or c["temporary"])
     try:
         kind=payload["kind"]
         def provide(actor,remaining):
@@ -374,4 +385,5 @@ def infer(payload,port):
             elif records:mutate(current)
         return result
     finally:
+        monitoring.SUPPRESSED.reset(token)
         with LOCK:BUSY.discard(c["id"])

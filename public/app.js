@@ -98,7 +98,7 @@ function sprite(name,canvas=document.createElement('canvas')) {
 sprite('face',$('#face'));
 const apps = {agent:'Main Agent', library:'Atlas', computer:'Tools', notes:'Catatan', activity:'Aktivitas'};
 const roomIcons = {agent:'agent',library:'atlas',computer:'tools'};
-const titles = {...apps, collection:'Atlas',rags:'Koleksi Atlas',ragForm:'Tambah RAG', monitor:'Monitoring domain', settings:'Pengaturan', models:'Model AI', agents:'Agent workspace', memory:'Memory & chats', space:'K41 HQ', keys:'Pintasan keyboard'};
+const titles = {...apps, collection:'Atlas',rags:'Koleksi Atlas',ragForm:'Tambah RAG', monitor:'Workspace Monitoring', settings:'Pengaturan', models:'Model AI', agents:'Agent workspace', memory:'Memory & chats', space:'K41 HQ', keys:'Pintasan keyboard'};
 const dock = $('#dock');
 for (const [id,name] of Object.entries(apps)) {
   if (id === 'notes') dock.insertAdjacentHTML('beforeend','<span class="sep"></span>');
@@ -503,7 +503,7 @@ function showSettings() {
   content.insertAdjacentHTML('beforeend','<button class="outline" data-open="keys">Pintasan keyboard</button><small>Preferensi disimpan di browser ini.</small>');
 }
 function showKeys() {
-  const shortcuts=[...Object.values(apps).map((label,i)=>[i+1,label]),['M','Monitoring domain'],['+ / −','Zoom kantor'],['0','Atur ulang tampilan'],['Esc','Tutup panel atau kembali ke kantor'],['?','Pintasan keyboard']];
+  const shortcuts=[...Object.values(apps).map((label,i)=>[i+1,label]),['M','Workspace Monitoring'],['+ / −','Zoom kantor'],['0','Atur ulang tampilan'],['Esc','Tutup panel atau kembali ke kantor'],['?','Pintasan keyboard']];
   if(document.fullscreenEnabled)shortcuts.push(['F','Layar penuh']);
   for(const [key,label] of shortcuts) {
     const row=element('div',label,'row');
@@ -515,7 +515,7 @@ function showKeys() {
 function showSpace() {
   content.innerHTML=`<p>Pilih ruang</p>
     <nav class="room-menu" aria-label="Pilih ruang"></nav>
-    <button class="outline" data-open="monitor">Monitoring domain</button>
+    <button class="outline" data-open="monitor">Workspace Monitoring</button>
     <button class="outline" data-open="settings">Pengaturan workspace</button>`;
   for(const [id,{name}] of Object.entries(rooms)) {
     const btn=element('button',name,'outline');

@@ -34,8 +34,8 @@ Pisahkan dua jenis pengujian:
 | Sekarang | Buka buku Atlas dan tambah RAG dari dokumen. | Profil koleksi tersedia tanpa perubahan kode dan dapat dipilih dari Main Agent. |
 | Sekarang | Tambahkan layanan RAG HTTP lokal dengan kontrak lama; coba retrieval lalu putuskan koneksi. | Profil external, ask tersedia, retrieve ditolak (422); penghapusan tidak mengubah layanan asal. |
 | Sekarang | Tambahkan fixture REST native, MCP dan adapter. | Request/response sesuai capability; mode tidak didukung ditolak; respons rusak atau kosong tidak dialihkan ke koleksi lain; Atlas Compass tetap dapat digunakan. |
-| Sekarang | Buka Tools dari menu atau #tools; buka Monitoring via kucing. | Tools hanya menampilkan UNDER CONSTRUCTION tanpa peluncur. Monitoring terpisah masih menampilkan daftar domain lokal manual. |
-| Sekarang | Tanyakan cara menambahkan domain. | Jawaban merujuk bagian [Menambahkan domain ke monitoring](panduan.md#menambahkan-domain-ke-monitoring). |
+| Sekarang | Buka Tools dari menu atau #tools; buka Monitoring via kucing. | Tools hanya menampilkan UNDER CONSTRUCTION tanpa peluncur. Monitoring terpisah menampilkan aktivitas workspace opt-in. |
+| Sekarang | Tanyakan cara Workspace Monitoring. | Jawaban merujuk [Workspace Monitoring](monitoring.md). |
 | Sekarang | Tanyakan isi catatan pribadi. | Jawaban membatasi diri pada dokumentasi penggunaan. |
 | Sekarang | Ajukan pertanyaan di luar dokumentasi. | Jika bukti tidak cukup, tidak ada sumber yang diklaim. |
 | Dengan model | Hentikan layanan model lokal. | Petikan sumber tetap terbaca dan mode cadangan ditampilkan. |

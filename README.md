@@ -33,7 +33,7 @@ Tanpa Python, buka [public/index.html](public/index.html) langsung di browser. P
 
 Buka **Main Agent** dan tanyakan “Bagaimana cara integrasi RAG sendiri?” atau pilih salah satu dari empat topik. Buka rujukan untuk melihat sumber beserta nomor barisnya. Perintah lokal seperti `catatan` tetap membuka panel secara langsung.
 
-[Atlas Compass](atlas/atlas-compass/README.md) memakai sebelas sumber dokumentasi (sepuluh panduan dan satu profil Compass) yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Panel lokal Monitoring, Catatan dan Aktivitas berada di [tools/](tools/), terpisah dari ruang Tools yang ditunda. Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel. Klien lokal dapat menggunakan [API retrieval tanpa model](docs/atlas-rag.md#api-retrieval-atlas); pertanyaan langsung tetap tersedia.
+[Atlas Compass](atlas/atlas-compass/README.md) memakai dua belas sumber dokumentasi (sebelas panduan dan satu profil Compass) yang terdaftar di [manifest](atlas/atlas-compass/manifest.json). Kode dan konfigurasi ada di [atlas/](atlas/). Panel lokal Monitoring, Catatan dan Aktivitas berada di [tools/](tools/), terpisah dari ruang Tools yang ditunda. Folder [docs/](docs/) berisi panduan untuk pengguna dan pengembang. Secara bawaan, jawaban berupa petikan yang dipilih berdasarkan pertanyaan. Untuk menghasilkan jawaban dengan model bahasa, [hubungkan layanan model lokal](atlas/atlas-compass/README.md#cara-mengaktifkan-model-lokal). Tidak ada model yang dibundel. Klien lokal dapat menggunakan [API retrieval tanpa model](docs/atlas-rag.md#api-retrieval-atlas); pertanyaan langsung tetap tersedia.
 
 ## Integrasi model AI
 
@@ -51,11 +51,11 @@ Koleksi tambahan tersimpan di `.quo-vadis/atlas.sqlite3` dan dibagikan ke semua 
 | --- | --- |
 | Main Agent | Buka `panduan`, `monitoring`, `catatan`, `aktivitas` atau `pengaturan` melalui perintah lokal. |
 | Atlas | Buka buku Atlas untuk mengenal Atlas Compass dan masuk ke Main Agent. |
-| Monitoring domain | Klik kucing atau tekan `M`. Tambah domain dan catat status secara manual. Tanda seru pada kucing menandakan ada domain berstatus Peringatan atau Offline. Belum ada pemeriksaan jaringan otomatis. |
+| Workspace Monitoring | Klik kucing atau tekan `M`. Aktifkan kategori/target, lihat operasi, usage, resource lokal dan alert. Lihat [panduan Monitoring](docs/monitoring.md). Tidak ada probe domain atau inferensi tambahan. |
 | Catatan | Tulis catatan yang tersimpan otomatis dan unduh sebagai berkas teks. |
 | Aktivitas | Lihat atau hapus riwayat 50 operasi terakhir. |
 
-Catatan, daftar dan status domain, aktivitas serta preferensi tersimpan di penyimpanan browser untuk alamat yang dipakai. Pesan berada di memori tab. Belum ada akun atau sinkronisasi lintas perangkat.
+Catatan, aktivitas dan preferensi tersimpan di penyimpanan browser. Monitoring opt-in memiliki penyimpanan lokal privat terpisah; chat reguler tersimpan di registry memory dan temporary chat di RAM. Belum ada akun atau sinkronisasi lintas perangkat.
 
 ## Agent workspace
 
@@ -82,4 +82,4 @@ Jalankan `python3 -B -m unittest -v` untuk menguji aset publik, panduan bawaan d
 
 ## Arah produk dan status
 
-Target produk mencakup Docs/Atlas Compass, RAG pengguna, agent/sub-agent lintas penyedia, Tools dan Monitoring. Penggunaan lokal direkomendasikan; server/online, Docker, Podman dan aplikasi Android merupakan target, bukan kemampuan yang telah diverifikasi. Desktop menggunakan WebUI. Kontrak lokal tidak menyediakan edit koleksi melalui UI atau API. Arah Tools adalah CLI yang dikustomisasi pengguna dengan adapter Python dan Go sebagai target awal; implementasi dan kontrak teknis ditunda. Cakupan monitoring belum ditetapkan.
+Target produk mencakup Docs/Atlas Compass, RAG pengguna, agent/sub-agent lintas penyedia, Tools dan Monitoring. Penggunaan lokal direkomendasikan; server/online, Docker, Podman dan aplikasi Android merupakan target, bukan kemampuan yang telah diverifikasi. Desktop menggunakan WebUI. Kontrak lokal tidak menyediakan edit koleksi melalui UI atau API. Arah Tools adalah CLI yang dikustomisasi pengguna dengan adapter Python dan Go sebagai target awal; implementasi dan kontrak teknis ditunda. Workspace Monitoring tersedia sebagai baseline lokal opt-in; monitoring website eksternal bukan fitur inti.

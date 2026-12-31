@@ -170,6 +170,26 @@
       "concept_id": "Chat-History",
       "target_id": "memory",
       "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Workspace-Monitoring",
+      "target_id": "monitoring",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Monitoring-Rules",
+      "target_id": "monitoring",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Monitoring-Resources",
+      "target_id": "monitoring",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Monitoring-Privacy",
+      "target_id": "monitoring",
+      "role": "canonical-owner"
     }
   ]
 }

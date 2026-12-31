@@ -10,6 +10,7 @@ import atlas
 import ai
 import agents
 import memory
+import monitoring
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
@@ -26,6 +27,7 @@ IMPORT_ROUTES = {"/api/rags/inspect", "/api/rags/save"}
 AI_ROUTES = {"/api/ai/"+name for name in ("save","update","delete","refresh","chat","login","disconnect","model")}
 AGENT_ROUTES = {"/api/agents/"+name for name in ("save","delete","enable","run")}
 MEMORY_ROUTES = {"/api/memory/"+name for name in ("list","workspace","workspace-delete","chat-new","chat-open","chat-delete","chat-archive","chat-rename","save","approve","delete","suggest","infer")}
+MONITOR_ROUTES = {"/api/monitoring/"+name for name in ("settings","sample","ack","clear")}
 RAG_ROUTES = IMPORT_ROUTES | {"/api/rags/delete", "/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"}
 
 
@@ -61,6 +63,11 @@ class LocalUI(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
+        if self.path == "/api/monitoring":
+            try:
+                return self.json_reply(monitoring.dashboard())
+            except monitoring.ERRORS:
+                return self.json_reply({"error":"Penyimpanan monitoring tidak tersedia."},503)
         if self.path == "/api/memory":
             try:
                 return self.json_reply(memory.catalogue())
@@ -112,7 +119,7 @@ class LocalUI(BaseHTTPRequestHandler):
         self.reply(200, path.read_bytes(), MIME[path.suffix])
 
     def do_POST(self):
-        if self.path not in RAG_ROUTES | AI_ROUTES | AGENT_ROUTES | MEMORY_ROUTES:
+        if self.path not in RAG_ROUTES | AI_ROUTES | AGENT_ROUTES | MEMORY_ROUTES | MONITOR_ROUTES:
             return self.send_error(404)
         if not self.allowed() or self.headers.get("Origin") != "http://" + self.headers["Host"]:
             return self.send_error(403)
@@ -122,7 +129,7 @@ class LocalUI(BaseHTTPRequestHandler):
             return self.send_error(415)
         try:
             size = int(self.headers.get("Content-Length", 0))
-            request_limit = 65536 if self.path in AGENT_ROUTES | MEMORY_ROUTES else 16384 if self.path in AI_ROUTES or self.path in {"/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"} else 4096
+            request_limit = 65536 if self.path in AGENT_ROUTES | MEMORY_ROUTES | MONITOR_ROUTES else 16384 if self.path in AI_ROUTES or self.path in {"/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"} else 4096
             if size <= 0 or (not importing and size > request_limit):
                 return self.json_reply({"error": "Periksa ukuran permintaan."}, 400)
             if mime == "application/zip":
@@ -148,6 +155,13 @@ class LocalUI(BaseHTTPRequestHandler):
             return self.json_reply({"error": "Format data tidak valid."}, 400)
         except OSError:
             return self.json_reply({"error": "Periksa ruang penyimpanan sementara."}, 503)
+        if self.path in MONITOR_ROUTES:
+            try:
+                return self.json_reply(monitoring.operation(self.path.rsplit("/",1)[-1],data))
+            except monitoring.MonitoringError as error:
+                return self.json_reply({"error":str(error)},400)
+            except monitoring.ERRORS + (OverflowError,RecursionError):
+                return self.json_reply({"error":"Penyimpanan monitoring tidak tersedia."},503)
         if self.path in MEMORY_ROUTES:
             try:
                 return self.json_reply(memory.operation(self.path.rsplit("/",1)[-1],data,self.server.server_port))
@@ -209,7 +223,7 @@ class LocalUI(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 4141), LocalUI) as server:
+    with ThreadingHTTPServer(("127.0.0.1", 4141), LocalUI) as server, monitoring.scheduler():
         print("Quo Vadis  http://127.0.0.1:4141", flush=True)
         try:
             server.serve_forever()

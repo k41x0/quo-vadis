@@ -2,7 +2,7 @@
 
 ## Apa itu Quo Vadis?
 
-Quo Vadis adalah workspace AI untuk pengguna umum. Versi saat ini berupa ruang kerja web lokal dengan kantor pixel art. Klik objek atau gunakan dock untuk membuka Main Agent, perpustakaan Atlas, ruang Tools (UNDER CONSTRUCTION), catatan dan aktivitas. Kucing membuka monitoring domain. Atlas Compass menjawab pertanyaan dari dokumentasi penggunaan.
+Quo Vadis adalah workspace AI untuk pengguna umum. Versi saat ini berupa ruang kerja web lokal dengan kantor pixel art. Klik objek atau gunakan dock untuk membuka Main Agent, perpustakaan Atlas, ruang Tools (UNDER CONSTRUCTION), catatan dan aktivitas. Kucing membuka Workspace Monitoring. Atlas Compass menjawab pertanyaan dari dokumentasi penggunaan.
 
 ## Daftar panduan
 
@@ -10,7 +10,7 @@ Quo Vadis adalah workspace AI untuk pengguna umum. Versi saat ini berupa ruang k
 | --- | --- |
 | Membuka kantor dan mengenali menu | [Mulai di komputer sendiri](#mulai-di-komputer-sendiri) |
 | Membaca panduan dan menjalankan perintah | [Atlas dan Main Agent](#atlas-dan-main-agent) |
-| Memeriksa status Tools dan mencatat kondisi domain | [Tools dan monitoring](#tools-dan-monitoring) |
+| Memeriksa status Tools dan aktivitas workspace | [Tools dan monitoring](#tools-dan-monitoring) |
 | Menghubungkan koleksi dan layanan RAG milikmu | [Tutorial integrasi Atlas](atlas-rag.md) |
 | Menyusun paket RAG dan mengecek kolom wajib | [Format paket Atlas](format-rag.md) |
 | Memahami status integrasi tool | [Status Tools](tools.md) |
@@ -41,7 +41,7 @@ Setiap ruang punya alamat sendiri. Misalnya, buka [ruang Main Agent](http://127.
 | `3` | Karakter kanan atau monitor | Desktop K41 OS menampilkan aplikasi. |
 | `4` | Catatan | Tulis catatan dan unduh salinan teks. |
 | `5` | Aktivitas | Lihat hingga 50 aktivitas terakhir. |
-| `M` | Kucing | Kelola daftar domain. |
+| `M` | Kucing | Kelola monitoring workspace. |
 
 Geser kantor di layar kecil. Tekan `Esc` sekali untuk menutup panel, lalu sekali lagi untuk kembali dari ruangan ke kantor. Tekan `?` untuk semua pintasan. Di Pengaturan, **Kurangi animasi** melewati transisi kamera.
 
@@ -57,7 +57,7 @@ Saat kamu pindah ruang, teks yang belum dikirim dan 30 pesan terakhir tetap ada 
 
 ### Perintah lokal Main Agent
 
-Ketik `atlas`, `tools` atau `kantor` untuk berpindah ruang. Ketik `koleksi` untuk memilih RAG. Ketik `panduan` untuk membuka buku, `monitoring` untuk daftar domain, atau `catatan`, `aktivitas` dan `pengaturan` untuk panel terkait. Pertanyaan lain masuk ke koleksi terpilih. Setiap pertanyaan diproses sendiri. Koleksi terdaftar tidak bisa diedit; pengguna dapat menambah atau menghapus koleksi pribadi melalui Atlas. Pilih Atlas-managed RAG untuk impor sumber atau External RAG untuk menghubungkan layanan independen melalui [REST native, MCP atau custom adapter](external-rag.md), lokal atau HTTPS remote yang diizinkan. Lihat [kategori dan kemampuan](atlas-rag.md#kategori-rag-atlas-managed-rag-dan-external-rag).
+Ketik `atlas`, `tools` atau `kantor` untuk berpindah ruang. Ketik `koleksi` untuk memilih RAG. Ketik `panduan` untuk membuka buku, `monitoring` untuk observasi workspace, atau `catatan`, `aktivitas` dan `pengaturan` untuk panel terkait. Pertanyaan lain masuk ke koleksi terpilih. Setiap pertanyaan diproses sendiri. Koleksi terdaftar tidak bisa diedit; pengguna dapat menambah atau menghapus koleksi pribadi melalui Atlas. Pilih Atlas-managed RAG untuk impor sumber atau External RAG untuk menghubungkan layanan independen melalui [REST native, MCP atau custom adapter](external-rag.md), lokal atau HTTPS remote yang diizinkan. Lihat [kategori dan kemampuan](atlas-rag.md#kategori-rag-atlas-managed-rag-dan-external-rag).
 
 ## Tools dan monitoring
 
@@ -69,17 +69,13 @@ Klik **Tools** untuk melihat UNDER CONSTRUCTION. Integrasi CLI belum tersedia. M
 
 Tekan `4` di kantor atau gunakan perintah catatan. Ketik catatan untuk menyimpannya otomatis di browser. Pilih **Unduh .txt** untuk menyimpan salinan ke komputer. Buka **Aktivitas** untuk melihat riwayat lokal.
 
-### Menambahkan domain ke monitoring
+### Monitoring workspace melalui kucing
 
-Klik **kucing** atau ketik monitoring di Main Agent. Masukkan `example.org`, klik **Tambah**, lalu pilih status yang kamu amati. Status awal adalah **Belum dicek**. **Peringatan** atau **Offline** memunculkan tanda seru pada kucing. Status ini diisi manual. URL dengan jalur seperti `example.org/blog/` disimpan sebagai nama host saja.
-
-### Kucing dan status domain
-
-Klik kucing untuk membuka Monitoring. Tanda seru muncul bila ada domain berstatus Peringatan atau Offline. Pengguna mengisi status secara manual. Belum ada pemeriksaan otomatis atau koneksi ke situs yang dicatat.
+Klik **kucing** atau ketik monitoring di Main Agent. Aktifkan kategori di Pengaturan, pilih target dan ambang alert. Tanda seru pada kucing menunjukkan alert belum diakui. Lihat [Workspace Monitoring](monitoring.md) untuk resource lokal, retensi dan privasi. Fitur pencatatan domain lama bukan cakupan inti.
 
 ## Penyimpanan data dan privasi catatan
 
-Catatan, riwayat, preferensi dan status domain tersimpan di browser pada alamat yang dipakai. Chat reguler tersimpan di server lokal dan dapat dibuka kembali melalui [Memory](memory.md); temporary chat berada di RAM dan tidak ikut riwayat. Catatan lokal tetap berada di browser. Unduh catatan penting sebelum membersihkan data browser. Atlas Compass tidak bisa membaca isi catatan atau status domain pribadi. Dokumen yang kamu impor tersimpan di server lokal. Lihat [penyimpanan koleksi](atlas-rag.md#penyimpanan-dan-akses).
+Catatan, aktivitas dan preferensi tersimpan di browser pada alamat yang dipakai. Observasi monitoring opt-in tersimpan di server lokal secara terpisah. Chat reguler tersimpan di server lokal dan dapat dibuka kembali melalui [Memory](memory.md); temporary chat berada di RAM dan tidak ikut riwayat. Catatan lokal tetap berada di browser. Unduh catatan penting sebelum membersihkan data browser. Atlas Compass tidak bisa membaca isi catatan atau data monitoring pribadi. Dokumen yang kamu impor tersimpan di server lokal. Lihat [penyimpanan koleksi](atlas-rag.md#penyimpanan-dan-akses).
 
 ### Pemecahan masalah
 

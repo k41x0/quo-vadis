@@ -350,6 +350,48 @@
       ],
       "scope": "Chat reguler dan lifecycle chat",
       "canonical_owner": "memory"
+    },
+    {
+      "concept_id": "Workspace-Monitoring",
+      "label": "Workspace Monitoring",
+      "aliases": [
+        "monitoring",
+        "monitoring domain",
+        "cara tambah domain",
+        "monitoring workspace"
+      ],
+      "scope": "Observasi workspace",
+      "canonical_owner": "monitoring"
+    },
+    {
+      "concept_id": "Monitoring-Rules",
+      "label": "Pengaturan alert monitoring",
+      "aliases": [
+        "alert monitoring",
+        "ambang monitoring"
+      ],
+      "scope": "Konfigurasi alert dan usage",
+      "canonical_owner": "monitoring"
+    },
+    {
+      "concept_id": "Monitoring-Resources",
+      "label": "Resource lokal",
+      "aliases": [
+        "sampling resource",
+        "monitoring resource"
+      ],
+      "scope": "Sampling lokal",
+      "canonical_owner": "monitoring"
+    },
+    {
+      "concept_id": "Monitoring-Privacy",
+      "label": "Privasi monitoring",
+      "aliases": [
+        "data monitoring",
+        "temporary chat monitoring"
+      ],
+      "scope": "Privasi telemetry",
+      "canonical_owner": "monitoring"
     }
   ]
 }

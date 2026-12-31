@@ -15,6 +15,7 @@ import socket
 import stat
 
 from atlas.external import PinnedHTTPS
+import monitoring
 
 STORE = Path(__file__).resolve().parents[1] / ".quo-vadis" / "ai" / "accounts.json"
 LOCK = RLock()
@@ -353,6 +354,13 @@ def usage(raw, style):
 
 
 def query_model(a, model, query, port):
+    with monitoring.observe("ai", a["id"]) as event:
+        result = _query_model(a, model, query, port)
+        event["metrics"] = result["metrics"]["model_usage"] or {}
+        return result
+
+
+def _query_model(a, model, query, port):
     k=a["connector"]; ident=model["id"]
     if k == "chatgpt":
         d=upstream(a,"/responses",port,"POST",{"model":ident,"input":[{"role":"user","content":query}],

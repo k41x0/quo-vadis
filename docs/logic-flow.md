@@ -32,7 +32,7 @@ Memory Manager membentuk chat reguler pada prompt pertama atau pengguna memilih 
 
 ## Alur kerja monitoring dan catatan
 
-Kucing dan perintah monitoring membuka fungsi `showMonitor` yang sama. Saat pengguna menambah domain, browser memeriksa nama host dan menolak duplikat. Perubahan status memperbarui daftar, indikator kucing dan riwayat aktivitas. Catatan disimpan saat pengguna mengetik. Data ini tetap di penyimpanan browser dan tidak masuk ke indeks Atlas Compass.
+Kucing dan perintah monitoring membuka fungsi `showMonitor` yang sama. Server mencatat hasil operasi yang diaktifkan pengguna melalui hook AI, RAG, agent, task dan memory; sampler lokal bersifat opsional. Panel mengambil dashboard dari `GET /api/monitoring` dan indikator kucing mengikuti alert belum diakui. Catatan tetap disimpan di browser saat pengguna mengetik. Data monitoring dan catatan tidak masuk indeks Atlas Compass. Lihat [Workspace Monitoring](monitoring.md).
 
 ## Alur integrasi RAG dan tool pengguna
 
