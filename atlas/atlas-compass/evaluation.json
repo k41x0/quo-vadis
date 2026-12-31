@@ -153,5 +153,41 @@
     "query": "ambang token agent",
     "path": "docs/agents.md",
     "contains": "Batas konteks per profil"
+  },
+  {
+    "id": "memory-registry",
+    "query": "Memory Registry",
+    "path": "docs/memory.md",
+    "contains": "Memory dimiliki Quo Vadis"
+  },
+  {
+    "id": "memory-approval",
+    "query": "Saved Memory",
+    "path": "docs/memory.md",
+    "contains": "Default Approval"
+  },
+  {
+    "id": "temporary-chat",
+    "query": "Temporary Chat",
+    "path": "docs/memory.md",
+    "contains": "tidak disimpan dalam registry lokal"
+  },
+  {
+    "id": "memory-isolation",
+    "query": "memory isolation",
+    "path": "docs/memory.md",
+    "contains": "Sub-Agent tidak otomatis membaca"
+  },
+  {
+    "id": "context-injection",
+    "query": "selective context injection",
+    "path": "docs/memory.md",
+    "contains": "Memory availability bukan context injection"
+  },
+  {
+    "id": "chat-history",
+    "query": "chat history",
+    "path": "docs/memory.md",
+    "contains": "Buat chat reguler"
   }
 ]

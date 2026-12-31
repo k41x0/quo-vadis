@@ -98,7 +98,7 @@ function sprite(name,canvas=document.createElement('canvas')) {
 sprite('face',$('#face'));
 const apps = {agent:'Main Agent', library:'Atlas', computer:'Tools', notes:'Catatan', activity:'Aktivitas'};
 const roomIcons = {agent:'agent',library:'atlas',computer:'tools'};
-const titles = {...apps, collection:'Atlas',rags:'Koleksi Atlas',ragForm:'Tambah RAG', monitor:'Monitoring domain', settings:'Pengaturan', models:'Model AI', agents:'Agent workspace', space:'K41 HQ', keys:'Pintasan keyboard'};
+const titles = {...apps, collection:'Atlas',rags:'Koleksi Atlas',ragForm:'Tambah RAG', monitor:'Monitoring domain', settings:'Pengaturan', models:'Model AI', agents:'Agent workspace', memory:'Memory & chats', space:'K41 HQ', keys:'Pintasan keyboard'};
 const dock = $('#dock');
 for (const [id,name] of Object.entries(apps)) {
   if (id === 'notes') dock.insertAdjacentHTML('beforeend','<span class="sep"></span>');
@@ -240,7 +240,7 @@ function element(tag,text,cls) {
 }
 
 const modeLabels={
-  extract:'Petikan sumber', service:'Jawaban External RAG', model:'Model lokal', ai:'Model AI · tanpa RAG', orchestration:'Selective agent routing',
+  extract:'Petikan sumber', service:'Jawaban External RAG', model:'Model lokal', ai:'Model AI · tanpa RAG', orchestration:'Selective agent routing', memory:'Memory workspace',
   fallback:'Model tidak tersedia atau jawaban tidak valid · Petikan sumber',
   ambiguous:'Pilih konsep', insufficient:'Bukti belum cukup'
 };
@@ -259,6 +259,7 @@ function renderMessage({text,cls='reply',result}) {
         const item=element('details','','reference');
         item.open=true;
         item.append(element('summary',step.name+' · '+step.status+(step.model?' · '+step.account+' / '+step.model:'')));
+        if(step.memory)item.append(element("small","Memory: "+step.memory.memory_count+" · History: "+step.memory.history_count+" · "+step.memory.chars+" karakter"));
         if(step.model_usage)item.append(element('small','Token: '+step.model_usage.prompt_tokens+' masuk · '+step.model_usage.completion_tokens+' keluar'));
         if(step.truncated)item.append(element('small','Output dipotong pada batas karakter.'));
         item.append(element('pre',step.answer || step.error || ''));
@@ -273,6 +274,7 @@ function renderMessage({text,cls='reply',result}) {
       }
     }
     if(result.mode==='ai')bubble.append(element('small',result.account+' · '+result.model,'answer-mode'));
+    if(result.memory)bubble.append(element('small','Memory: '+result.memory.memory_count+' · History: '+result.memory.history_count+' · '+result.memory.chars+' karakter','answer-mode'));
     if(result.effective_query)bubble.append(element('small','Konteks pertanyaan: '+result.effective_query,'answer-mode'));
     if(result.metrics?.generation_attempted && result.metrics.model_usage) {
       const {prompt_tokens,completion_tokens}=result.metrics.model_usage;
@@ -310,25 +312,17 @@ function showAgent() {
   $('.compass-link').prepend(sprite('atlas'));
   if(!atlasServer) $('.agent-start p').textContent='Perintah lokal tersedia. Untuk bertanya ke Atlas Compass, jalankan python3 serve.py dan buka http://127.0.0.1:4141.';
 
-  // Each source keeps its own draft, scroll position and outstanding request.
+  // One user-selected conversation can continue across model/agent switches.
+  // Server-side actor and workspace boundaries determine which history is injected.
   const intro=$('.agent-start p'), original=intro.textContent;
   const initial={name:$('.compass-link span').textContent,kind:'builtin'};
-  const sessions=new Map();
-  const first={rag:initial,log:$('#agent .log')};
-  let active=first;
+  let defaultRag=initial;
+  const active={rag:initial,log:$('#agent .log')};
   function select(rag) {
-    const next=rag.kind==='builtin' || !rag.id ? first : sessions.get(rag.id) || {log:first.log.cloneNode(false)};
-    if(next!==first)sessions.set(rag.id,next);
-    next.rag=rag;
-    if(active!==next) {
-      active.draft=field.value;
-      active.scroll=active.log.scrollTop;
-      active.log.replaceWith(next.log);
-      active=next;
-      field.value=next.draft || '';
-      room.classList.toggle('started',next.log.childElementCount>0);
-      resizePrompt();
-    }
+    if(active.busy){notify('Tunggu tugas aktif selesai sebelum mengganti mode.');return false;}
+    if(active.rag.id!==rag.id)active.externalMode=null;
+    active.rag=rag;
+    const next=active;
     $('.compass-link span').textContent=['ai','orchestration'].includes(rag.kind)?'Atlas / RAG':rag.name;
     $('.compass-link').title='Pilih sumber RAG';
     $('.ai-link span').textContent=rag.kind==='ai'?rag.name:'Model AI';
@@ -353,8 +347,8 @@ function showAgent() {
         $('#prompt-form').prepend(modes);
       }
     }
-    if(next.scroll!==undefined) next.log.scrollTop=next.scroll;
     updateControls();
+    return true;
   }
 
   function updateControls() {
@@ -377,7 +371,7 @@ function showAgent() {
   }).observe(form);
 
   function message(text,cls,result,session=active) {
-    if(session===active)room.classList.add('started');
+    room.classList.add('started');
     const log=session.log;
     const bubble=renderMessage({text,cls,result});
     log.append(bubble);
@@ -395,21 +389,18 @@ function showAgent() {
     const pending=message('Mencari jawaban…','reply');
     try {
       if(session.rag.kind==='orchestration') {
-        const result=await agentRequest('/run',{...session.rag.config,query});
+        const result=await memoryInfer('agent',{...session.rag.config,query});
         pending.remove();message(result.answer,'reply',result,session);return;
       }
       if(session.rag.kind==='ai') {
-        const result=await aiRequest('/chat',{id:session.rag.accountId,revision:session.rag.revision,model:session.rag.modelKey,query});
+        const result=await memoryInfer('ai',{id:session.rag.accountId,revision:session.rag.revision,model:session.rag.modelKey,query});
         pending.remove();message(result.answer,'reply',result,session);return;
       }
       if(!session.rag.id)await refreshRags();
       if(!session.rag.id)throw new Error('Pilih atau tambahkan RAG di rak Atlas.');
       const request={id:session.rag.id,revision:session.rag.revision,query};
-      if(session.rag.kind!=='service' && session.lastQuery)request.previous_query=session.lastQuery;
       if(session.rag.kind==='service' && session.rag.connector && session.externalMode)request.external_mode=session.externalMode;
-      const result=await atlasRequest('/ask',request);
-      if(session.rag.kind!=='service' && ['extract','model','fallback'].includes(result.mode))session.lastQuery=(result.effective_query || query).slice(0,500);
-      else if(session.rag.kind!=='service')session.lastQuery=null;
+      const result=await memoryInfer('rag',request);
       pending.remove();
       message(result.answer,'reply',result,session);
     } catch(error) {
@@ -429,6 +420,7 @@ function showAgent() {
     const cmd=raw.replace(/^\/?(?:buka\s+)?/i,'');
     if(/^(?:panduan|bantuan)$/i.test(cmd)) return openPanel('collection');
     if(/^koleksi$/i.test(cmd)) return openPanel('rags');
+    if(/^(?:memory|kelola memory|chat history)$/i.test(cmd)) return openPanel('memory');
     if(/^(?:agents?|sub-agent|kelola agent)$/i.test(cmd)) return openPanel('agents');
     if(/^(?:model ai|kelola model)$/i.test(cmd)) return openPanel('models');
     if(/^atlas$/i.test(cmd)) return switchRoom('library');
@@ -463,20 +455,31 @@ function showAgent() {
   return {
     select,
     get current() {return active.rag},
+    get busy() {return active.busy},
     setDefault(rag) {
-      first.rag=rag || {name:'Pilih RAG',description:'Buka rak Atlas untuk memilih atau menambahkan koleksi.'};
-      if(active===first)select(first.rag);
-    },
-    forgetAccount(accountId) {
-      // Invalidate selection without re-routing subsequent prompts to another source.
-      // Keep the stale profile selected until the user explicitly chooses again.
-      for(const [id,session] of sessions) {
-        if(session.rag.accountId===accountId && session!==active)sessions.delete(id);
+      defaultRag=rag || {name:'Pilih RAG',description:'Buka rak Atlas untuk memilih atau menambahkan koleksi.'};
+      if(active.rag.kind==='builtin' || !active.rag.id) {
+        // refreshRags may run during the first prompt; do not change a selected AI/agent.
+        if(active.busy)active.rag=defaultRag;else select(defaultRag);
       }
     },
+    forgetAccount(accountId) {
+      // Selected revisions remain stale rather than switching silently.
+    },
     forget(id) {
-      if(active.rag.id===id)select(first.rag);
-      sessions.delete(id);
+      if(active.rag.id===id&&!active.busy)select(defaultRag);
+    },
+    loadConversation(info,turns) {
+      if(active.busy){notify('Tunggu tugas aktif selesai.');return false;}
+      active.log.replaceChildren();
+      field.value='';resizePrompt();
+      for(const t of turns||[]) {
+        message(t.question,'user');
+        message(t.actor+' · '+t.answer,'reply');
+      }
+      room.classList.toggle('started',active.log.childElementCount>0);
+      $('.memory-link span').textContent=info?(info.temporary?'Temporary Chat':info.title):'Memory';
+      return true;
     }
   };
 }

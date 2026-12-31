@@ -17,7 +17,7 @@ Fungsi `switchRoom` menutup dialog, mengaktifkan satu ruang, menonaktifkan inter
 
 ## Alur kerja Main Agent
 
-Fungsi `run` di [app.js](../public/app.js) memeriksa perintah seperti `panduan` dan `catatan` terlebih dahulu. Perintah yang cocok langsung membuka panel atau berpindah ruang. Teks lain menjadi pertanyaan untuk sumber aktif; Atlas Compass adalah RAG bawaan. Jika pengguna memilih Model AI, prompt dikirim ke akun/model terpilih, tanpa riwayat, RAG atau tool; lihat [integrasi model AI](ai-models.md). Jika pengguna memilih Agents, runtime menjalankan seleksi Direct, Manual atau Automatic hanya pada profil yang dipilih, dengan retrieval RAG opsional dan batas per langkah. [Agent workspace](agents.md) menjelaskan sequential, parallel dan trace. Respons ditampilkan sebagai teks dan tidak dijalankan sebagai perintah. Area percakapan dibuat sekali sehingga pengguna bisa pindah ruang saat menunggu jawaban.
+Fungsi `run` di [app.js](../public/app.js) memeriksa perintah seperti `panduan` dan `catatan` terlebih dahulu. Perintah yang cocok langsung membuka panel atau berpindah ruang. Teks lain menjadi pertanyaan untuk sumber aktif; Atlas Compass adalah RAG bawaan. Jika pengguna memilih Model AI, prompt dikirim ke akun/model terpilih dengan memory dan riwayat terpilih sesuai [izin workspace](memory.md), tanpa RAG atau tool; lihat [integrasi model AI](ai-models.md). Jika pengguna memilih Agents, runtime menjalankan seleksi Direct, Manual atau Automatic hanya pada profil yang dipilih, dengan retrieval RAG opsional dan batas per langkah. [Agent workspace](agents.md) menjelaskan sequential, parallel dan trace. Respons ditampilkan sebagai teks dan tidak dijalankan sebagai perintah. Area percakapan dibuat sekali sehingga pengguna bisa pindah ruang saat menunggu jawaban.
 
 ## Alur kerja dan pertanyaan Atlas Compass
 
@@ -25,6 +25,10 @@ Fungsi `run` di [app.js](../public/app.js) memeriksa perintah seperti `panduan` 
 2. [Mesin pencarian](../atlas/retrieval.py) membaca sumber dari [manifest Compass](../atlas/atlas-compass/manifest.json). Ia mencocokkan konsep lalu mencari hingga tiga petikan berdasarkan judul dan isi.
 3. Tanpa bukti yang cukup, proses berhenti. Jika model lokal diaktifkan, model menerima pertanyaan dan bagian terpilih. Tanpa model, pengguna mendapat petikan panduan.
 4. Server mengembalikan jawaban, mode, rujukan dan metrik seleksi bukti; statistik token hanya tersedia jika model melaporkannya. Klien juga dapat menggunakan endpoint `/api/rags/retrieve` untuk memperoleh bukti tanpa jawaban generatif. Buka rujukan untuk melihat berkas, bagian, rentang baris dan teks sumber.
+
+## Alur kerja memory dan chat
+
+Memory Manager membentuk chat reguler pada prompt pertama atau pengguna memilih chat/temporary dari panel. Server memilih konteks dari workspace, scope dan actor terpilih; model gateway dan agent menerima konteks terbatas. RAG langsung hanya menerima pertanyaan dan query sebelumnya dari koleksi lokal sama. Riwayat reguler disimpan sebagai turn; temporary di RAM, tidak ada write ke registry chat. Lihat [panduan memory](memory.md).
 
 ## Alur kerja monitoring dan catatan
 

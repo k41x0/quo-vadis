@@ -283,6 +283,69 @@
       ],
       "scope": "Batas konteks dan pelaporan usage agent",
       "canonical_owner": "agents"
+    },
+    {
+      "concept_id": "Memory-Registry",
+      "label": "Memory Registry dan personalization",
+      "aliases": [
+        "memory registry",
+        "personalization",
+        "memory manager"
+      ],
+      "scope": "Workspace dan pengaturan hak akses memory",
+      "canonical_owner": "memory"
+    },
+    {
+      "concept_id": "Saved-Memory",
+      "label": "Saved Memory dan approval",
+      "aliases": [
+        "saved memory",
+        "memory approval",
+        "automatic memory"
+      ],
+      "scope": "Lifecycle dan marker memory yang disetujui pengguna",
+      "canonical_owner": "memory"
+    },
+    {
+      "concept_id": "Temporary-Chat",
+      "label": "Temporary Chat",
+      "aliases": [
+        "temporary chat"
+      ],
+      "scope": "Penyimpanan temporary chat di RAM",
+      "canonical_owner": "memory"
+    },
+    {
+      "concept_id": "Memory-Isolation",
+      "label": "Memory isolation dan agent permissions",
+      "aliases": [
+        "memory isolation",
+        "agent memory",
+        "scope memory"
+      ],
+      "scope": "Akses memory scope agent, chat dan workspace",
+      "canonical_owner": "memory"
+    },
+    {
+      "concept_id": "Context-Injection",
+      "label": "Selective context injection",
+      "aliases": [
+        "selective context injection",
+        "context manager",
+        "memory context"
+      ],
+      "scope": "Pemilihan context sesuai izin dan anggaran karakter",
+      "canonical_owner": "memory"
+    },
+    {
+      "concept_id": "Chat-History",
+      "label": "Chat history",
+      "aliases": [
+        "chat history",
+        "riwayat chat"
+      ],
+      "scope": "Chat reguler dan lifecycle chat",
+      "canonical_owner": "memory"
     }
   ]
 }

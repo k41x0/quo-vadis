@@ -119,7 +119,7 @@ function openModelPanel() {
             const m=a.models.find(m=>m.key===models.value);
             if(!m?.enabled)return;
             agent.select({kind:'ai',id:'ai:'+a.id+':'+m.key,accountId:a.id,modelKey:m.key,revision:a.revision,
-              name:m.name,description:a.name+' · Chat langsung tanpa mengirim RAG atau riwayat ke provider.'});
+              name:m.name,description:a.name+' · Chat langsung tanpa RAG; memory dan riwayat mengikuti izin workspace.'});
             dialog.close();switchRoom('agent');
           },'action');
           const visibility=aiButton('Sembunyikan model',()=>run(async()=>{

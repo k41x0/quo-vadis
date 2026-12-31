@@ -9,11 +9,12 @@ from urllib.parse import urlsplit
 import atlas
 import ai
 import agents
+import memory
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
 ASSETS = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
-          "/ai.js": "ai.js", "/agents.js": "agents.js", "/rooms.js": "rooms.js", "/rooms.css": "rooms.css",
+          "/ai.js": "ai.js", "/agents.js": "agents.js", "/memory.js": "memory.js", "/rooms.js": "rooms.js", "/rooms.css": "rooms.css",
           "/bookshelf.png": "bookshelf.png", "/atlas-cover.png": "atlas-cover.png",
           "/bookshelf-mobile.png": "bookshelf-mobile.png",
           "/computer.png": "computer.png", "/agent.png": "agent.png",
@@ -24,6 +25,7 @@ MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/ja
 IMPORT_ROUTES = {"/api/rags/inspect", "/api/rags/save"}
 AI_ROUTES = {"/api/ai/"+name for name in ("save","update","delete","refresh","chat","login","disconnect","model")}
 AGENT_ROUTES = {"/api/agents/"+name for name in ("save","delete","enable","run")}
+MEMORY_ROUTES = {"/api/memory/"+name for name in ("list","workspace","workspace-delete","chat-new","chat-open","chat-delete","chat-archive","chat-rename","save","approve","delete","suggest","infer")}
 RAG_ROUTES = IMPORT_ROUTES | {"/api/rags/delete", "/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"}
 
 
@@ -59,6 +61,11 @@ class LocalUI(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
+        if self.path == "/api/memory":
+            try:
+                return self.json_reply(memory.catalogue())
+            except (ai.AIError, OSError, ValueError, TypeError, KeyError):
+                return self.json_reply({"error": "Registry memory tidak tersedia."}, 503)
         if self.path == "/api/agents":
             try:
                 return self.json_reply(agents.catalogue())
@@ -105,7 +112,7 @@ class LocalUI(BaseHTTPRequestHandler):
         self.reply(200, path.read_bytes(), MIME[path.suffix])
 
     def do_POST(self):
-        if self.path not in RAG_ROUTES | AI_ROUTES | AGENT_ROUTES:
+        if self.path not in RAG_ROUTES | AI_ROUTES | AGENT_ROUTES | MEMORY_ROUTES:
             return self.send_error(404)
         if not self.allowed() or self.headers.get("Origin") != "http://" + self.headers["Host"]:
             return self.send_error(403)
@@ -115,7 +122,7 @@ class LocalUI(BaseHTTPRequestHandler):
             return self.send_error(415)
         try:
             size = int(self.headers.get("Content-Length", 0))
-            request_limit = 65536 if self.path in AGENT_ROUTES else 16384 if self.path in AI_ROUTES or self.path in {"/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"} else 4096
+            request_limit = 65536 if self.path in AGENT_ROUTES | MEMORY_ROUTES else 16384 if self.path in AI_ROUTES or self.path in {"/api/rags/ask", "/api/rags/retrieve", "/api/atlas-compass"} else 4096
             if size <= 0 or (not importing and size > request_limit):
                 return self.json_reply({"error": "Periksa ukuran permintaan."}, 400)
             if mime == "application/zip":
@@ -141,6 +148,13 @@ class LocalUI(BaseHTTPRequestHandler):
             return self.json_reply({"error": "Format data tidak valid."}, 400)
         except OSError:
             return self.json_reply({"error": "Periksa ruang penyimpanan sementara."}, 503)
+        if self.path in MEMORY_ROUTES:
+            try:
+                return self.json_reply(memory.operation(self.path.rsplit("/",1)[-1],data,self.server.server_port))
+            except (ai.AIError, atlas.AtlasError, atlas.external.ConnectorError) as error:
+                return self.json_reply({"error":str(error)},error.status)
+            except (OSError,sqlite3.Error,ValueError,KeyError,TypeError,AttributeError,IndexError,RecursionError):
+                return self.json_reply({"error":"Konfigurasi, penyimpanan atau respons memory tidak valid."},502)
         if self.path in AGENT_ROUTES:
             try:
                 return self.json_reply(agents.operation(self.path.rsplit("/", 1)[-1], data, self.server.server_port))

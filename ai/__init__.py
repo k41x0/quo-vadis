@@ -377,7 +377,7 @@ def query_model(a, model, query, port):
             "metrics":{"generation_attempted":True,"model_usage":u}}
 
 
-def operation(route, payload, port):
+def operation(route, payload, port, *, context_prompt=None):
     with LOCK:
         data=read_store()
         if route == "login":
@@ -439,7 +439,9 @@ def operation(route, payload, port):
             require(model is not None and model.get("enabled",True),"Pilih model aktif dari katalog akun ini.",422)
             q=string(payload["query"],500)
             oauth.ensure_token(data,a,port)
-            return query_model(a,model,q,port)
+            if context_prompt is not None:
+                require(isinstance(context_prompt,str) and 0<len(context_prompt)<=16000,"Konteks model tidak valid.")
+            return query_model(a,model,context_prompt if context_prompt is not None else q,port)
         raise AIError("Operasi AI tidak ditemukan.",404)
 
 # Delayed import separates login/session code from registry and inference.

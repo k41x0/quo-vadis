@@ -5,7 +5,7 @@
   "description": "Panduan publik penggunaan, kustomisasi, arsitektur dan pemeliharaan Quo Vadis.",
   "provenance": {
     "source": "Quo Vadis",
-    "revision": "docs-2026-12-31.7"
+    "revision": "docs-2026-12-31.8"
   },
   "resources": [
     {
@@ -57,6 +57,11 @@
       "resource_id": "agents",
       "path": "docs/agents.md",
       "title": "Agent workspace"
+    },
+    {
+      "resource_id": "memory",
+      "path": "docs/memory.md",
+      "title": "Memory dan context management"
     }
   ]
 }

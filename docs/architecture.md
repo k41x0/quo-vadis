@@ -10,7 +10,7 @@ Antarmuka memakai HTML, CSS, JavaScript dan Canvas untuk ikon. Backend memakai P
 
 ## Frontend dan penyimpanan browser
 
-[Antarmuka](../public/index.html) berjalan tanpa proses build. [app.js](../public/app.js) mengelola dock, dialog, Main Agent dan pintasan. [rooms.js](../public/rooms.js) mengatur kamera dan navigasi empat ruang lewat fragmen URL. [Atlas](../atlas/ui.js) mengelola buku, formulir dan koleksi. [Tools](../tools/desktop.js) mengelola desktop, monitoring, catatan dan aktivitas. Ruang Main Agent menampung formulir prompt dan percakapan. Buku, Monitoring, Catatan dan Aktivitas menggunakan dialog di atas ruang aktif. Browser menyimpan preferensi, catatan, status domain dan aktivitas di localStorage. Pesan hanya berada di memori tab.
+[Antarmuka](../public/index.html) berjalan tanpa proses build. [app.js](../public/app.js) mengelola dock, dialog, Main Agent dan pintasan. [rooms.js](../public/rooms.js) mengatur kamera dan navigasi empat ruang lewat fragmen URL. [Atlas](../atlas/ui.js) mengelola buku, formulir dan koleksi. [Tools](../tools/desktop.js) mengelola desktop, monitoring, catatan dan aktivitas. Ruang Main Agent menampung formulir prompt dan percakapan. Buku, Monitoring, Catatan dan Aktivitas menggunakan dialog di atas ruang aktif. Browser menyimpan preferensi, catatan, status domain dan aktivitas di localStorage. Chat reguler pada server lokal tersimpan di registry memory; temporary chat memakai RAM server dan tidak masuk riwayat reguler.
 
 ## Backend Python dan API Atlas Compass
 
@@ -19,6 +19,10 @@ Antarmuka memakai HTML, CSS, JavaScript dan Canvas untuk ikon. Backend memakai P
 ## Runtime Agent lokal
 
 [Registry agent](../agents/__init__.py) menyimpan profil yang dibuat pengguna secara terpisah; router memilih Main Agent atau Sub-Agent yang relevan dari kandidat yang diizinkan. Role agent, pemilihan akun/model dan RAG tidak di-hardcode. Orchestrator preflight binding dan menjalankan langkah terpilih melalui gateway dan retrieval Atlas. Sequential meneruskan hasil segera sebelumnya; parallel menjalankan independen. Tidak ada broadcast, inferensi routing tambahan atau tool execution. Status dan penggunaan token yang diketahui dikembalikan per langkah; lihat [batas runtime](agents.md).
+
+## Memory dan Context Manager
+
+[Registry memory](../memory/__init__.py) memisahkan chat, workspace dan entri memory dari kredensial dan koleksi Atlas. Context Manager memilih data terotorisasi dalam anggaran karakter sebelum gateway atau agent terpilih; tidak menginjeksi saved memory ke connector RAG. Memory bukan knowledge base atau sumber governance. Temporary chat hanya di RAM. Lihat [kontrak memory](memory.md).
 
 ## Hosting dan deployment Vercel
 

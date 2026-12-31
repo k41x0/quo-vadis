@@ -79,7 +79,7 @@ Klik kucing untuk membuka Monitoring. Tanda seru muncul bila ada domain berstatu
 
 ## Penyimpanan data dan privasi catatan
 
-Catatan, riwayat, preferensi dan status domain tersimpan di browser pada alamat yang dipakai. Pesan hilang saat tab dimuat ulang. Unduh catatan penting sebelum membersihkan data browser. Atlas Compass tidak bisa membaca isi catatan atau status domain pribadi. Dokumen yang kamu impor tersimpan di server lokal. Lihat [penyimpanan koleksi](atlas-rag.md#penyimpanan-dan-akses).
+Catatan, riwayat, preferensi dan status domain tersimpan di browser pada alamat yang dipakai. Chat reguler tersimpan di server lokal dan dapat dibuka kembali melalui [Memory](memory.md); temporary chat berada di RAM dan tidak ikut riwayat. Catatan lokal tetap berada di browser. Unduh catatan penting sebelum membersihkan data browser. Atlas Compass tidak bisa membaca isi catatan atau status domain pribadi. Dokumen yang kamu impor tersimpan di server lokal. Lihat [penyimpanan koleksi](atlas-rag.md#penyimpanan-dan-akses).
 
 ### Pemecahan masalah
 

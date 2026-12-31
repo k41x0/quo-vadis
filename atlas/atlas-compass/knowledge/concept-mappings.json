@@ -140,6 +140,36 @@
       "concept_id": "Agent-Token",
       "target_id": "agents",
       "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Memory-Registry",
+      "target_id": "memory",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Saved-Memory",
+      "target_id": "memory",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Temporary-Chat",
+      "target_id": "memory",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Memory-Isolation",
+      "target_id": "memory",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Context-Injection",
+      "target_id": "memory",
+      "role": "canonical-owner"
+    },
+    {
+      "concept_id": "Chat-History",
+      "target_id": "memory",
+      "role": "canonical-owner"
     }
   ]
 }

@@ -6,9 +6,9 @@ Atlas Compass adalah satu-satunya RAG bawaan Quo Vadis dan termasuk Atlas-manage
 
 ## Lokasi sumber pengetahuan RAG Atlas Compass
 
-[Manifest](manifest.json) mendaftarkan profil ini dan sembilan panduan dari `docs/`. [Panduan](../../docs/panduan.md) menjelaskan penggunaan sehari-hari. [Arsitektur](../../docs/architecture.md) dan [logic flow](../../docs/logic-flow.md) menjelaskan komponen serta aliran data. [Integrasi RAG](../../docs/atlas-rag.md), [format paket](../../docs/format-rag.md), [connector External RAG](../../docs/external-rag.md) dan [integrasi tool](../../docs/tools.md), [integrasi model AI](../../docs/ai-models.md) dan [agent workspace](../../docs/agents.md) berisi aturan dan tutorial.
+[Manifest](manifest.json) mendaftarkan profil ini dan sepuluh panduan dari `docs/`. [Panduan](../../docs/panduan.md) menjelaskan penggunaan sehari-hari. [Arsitektur](../../docs/architecture.md) dan [logic flow](../../docs/logic-flow.md) menjelaskan komponen serta aliran data. [Integrasi RAG](../../docs/atlas-rag.md), [format paket](../../docs/format-rag.md), [connector External RAG](../../docs/external-rag.md) dan [integrasi tool](../../docs/tools.md), [integrasi model AI](../../docs/ai-models.md), [agent workspace](../../docs/agents.md) dan [memory](../../docs/memory.md) berisi aturan dan tutorial.
 
-Hanya sumber yang terdaftar dalam manifest menjadi korpus; dokumen governance internal, dokumen proyek lain, data monitoring, riwayat, catatan pribadi dan kredensial tidak termasuk dalam indeks. Hanya masukkan informasi yang boleh dibaca pengguna Quo Vadis ke dalam sumber terdaftar.
+Hanya sumber yang terdaftar dalam manifest menjadi korpus; dokumen governance internal, dokumen proyek lain, data monitoring, riwayat, saved memory, catatan pribadi dan kredensial tidak termasuk dalam indeks. Hanya masukkan informasi yang boleh dibaca pengguna Quo Vadis ke dalam sumber terdaftar.
 
 ## Cara memperbarui pengetahuan dan indeks Atlas Compass
 
